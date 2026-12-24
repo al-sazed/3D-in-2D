@@ -1,0 +1,3531 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f4ee" />
+  <title>Flat Glass, Deep World</title>
+  <meta name="description" content="An interactive, visual guide explaining how flat 2D screens create the illusion of 3D space through pixels, coordinates, perspective, depth, and light." />
+  <meta property="og:title" content="Flat Glass, Deep World" />
+  <meta property="og:description" content="An interactive, visual guide explaining how flat 2D screens create the illusion of 3D space through pixels, coordinates, perspective, depth, and light." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Fredoka:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'Anak Manja';
+      src: local('Anak Manja'), local('AnakManja'), local('Anak Manja Regular');
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light;
+      --paper: #f7f4ee;
+      --paper-alt: #efeae0;
+      --surface: #ffffff;
+      --surface-soft: #f2ede3;
+      --ink: #171614;
+      --ink-2: #3f3b35;
+      --muted: #615b52;
+      --line: #cec5b7;
+      --line-strong: #171614;
+      --stage: #151412;
+      --stage-panel: #1f1c18;
+      --stage-line: #3a342c;
+      --stage-ink: #f5f2ec;
+      --stage-muted: #b0a698;
+      --cobalt: #c9470b;
+      --cobalt-hover: #a63806;
+      --cobalt-soft: #fbe9df;
+      --vermilion: #b82c1f;
+      --vermilion-soft: #fbeae7;
+      --emerald: #0a7a52;
+      --emerald-soft: #e3f4ed;
+      --ochre: #9e6006;
+      --ochre-soft: #faf0dc;
+      --font-display: 'Anak Manja', 'Fredoka', system-ui, sans-serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --shell: min(1180px, calc(100% - 48px));
+      --r-outer: 10px;
+      --r-inner: 4px;
+      --header-h: 60px;
+      --dot-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='1' cy='1' r='0.9' fill='%23c2b8a8'/%3E%3C/svg%3E");
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 20px); }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.65;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    p { margin: 0; color: var(--ink-2); }
+    strong { color: var(--ink); font-weight: 700; }
+    a { color: var(--cobalt); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    code, output, .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    figure { margin: 0; }
+    fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+    legend { padding: 0; }
+    dl { margin: 0; }
+    dd { margin: 0; }
+    ol, ul { margin: 0; padding: 0; list-style: none; }
+
+    :focus-visible {
+      outline: 3px solid var(--cobalt);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: fixed;
+      left: 16px;
+      top: -64px;
+      z-index: 200;
+      padding: 10px 16px;
+      background: var(--ink);
+      color: var(--surface);
+      font-weight: 700;
+      font-size: 14px;
+      border-radius: var(--r-inner);
+      transition: transform 0.18s ease;
+    }
+    .skip-link:focus { transform: translateY(78px); text-decoration: none; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    /* Top Bar Contract: 1 row, 3 zones, gap-8 */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      width: var(--shell);
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand:hover { text-decoration: none; color: var(--cobalt); }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .topnav a {
+      position: relative;
+      padding: 6px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-2);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .topnav a:hover,
+    .topnav a[aria-current="true"] {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .topnav a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--cobalt);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .topnav a:hover::after,
+    .topnav a[aria-current="true"]::after {
+      transform: scaleX(1);
+    }
+
+    .nav-cta {
+      padding: 8px 16px;
+      background: var(--ink);
+      color: var(--surface);
+      border: 1px solid var(--ink);
+      border-radius: var(--r-inner);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .nav-cta:hover { background: var(--cobalt); border-color: var(--cobalt); text-decoration: none; }
+
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-inner);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+    }
+    .progress-bar {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--cobalt);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      inset: var(--header-h) 0 auto 0;
+      z-index: 95;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-strong);
+      padding: 16px 24px 20px;
+    }
+    .mobile-drawer.is-open { display: block; }
+    .mobile-drawer a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--surface-soft);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .mobile-drawer a:last-child { border-bottom: 0; }
+    .mobile-drawer span { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+    /* Shared Section Layout */
+    .band {
+      padding: clamp(56px, 7vw, 96px) 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .band-alt { background: var(--paper-alt); }
+    .band-dots { background-image: var(--dot-grid); }
+    .shell {
+      width: var(--shell);
+      margin: 0 auto;
+    }
+
+    .kicker {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cobalt);
+      letter-spacing: 0.01em;
+    }
+    .chapter-head {
+      max-width: 72ch;
+      margin-bottom: 32px;
+    }
+    .chapter-head h2 {
+      font-size: clamp(28px, 3.6vw, 44px);
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+    .chapter-head p {
+      font-size: clamp(16px, 1.3vw, 18px);
+      line-height: 1.62;
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 20px;
+      border-radius: var(--r-inner);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); text-decoration: none; }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: var(--surface);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--cobalt-hover); border-color: var(--cobalt-hover); }
+    .btn-ink {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+    .btn-ink:hover:not(:disabled) { background: var(--cobalt); border-color: var(--cobalt); }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      padding: 10px 6px;
+      color: var(--ink);
+    }
+    .btn-ghost:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: 4px; }
+
+    .seg {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    .seg button {
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--r-inner);
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .seg button:hover { color: var(--ink); }
+    .seg button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+
+    /* Range Sliders */
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+    .field-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .field-head label,
+    .field-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .field-head output {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--line);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      background: var(--cobalt);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      background: var(--cobalt);
+      border: 2px solid var(--surface);
+      box-shadow: 0 0 0 1px var(--ink);
+    }
+    input[type="range"].range-r::-webkit-slider-thumb { background: var(--vermilion); }
+    input[type="range"].range-g::-webkit-slider-thumb { background: var(--emerald); }
+    input[type="range"].range-b::-webkit-slider-thumb { background: var(--cobalt); }
+    input[type="range"].range-r::-moz-range-thumb { background: var(--vermilion); }
+    input[type="range"].range-g::-moz-range-thumb { background: var(--emerald); }
+    input[type="range"].range-b::-moz-range-thumb { background: var(--cobalt); }
+
+    .range-ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Interactive Lab Frame (single elevation level, no cards inside cards) */
+    .lab {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-outer);
+      box-shadow: 4px 4px 0 var(--line-strong);
+      overflow: hidden;
+    }
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
+      align-items: stretch;
+    }
+    .lab-split-wide {
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.9fr);
+    }
+    .lab-stage {
+      position: relative;
+      background: var(--stage);
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+    }
+    .lab-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      flex: 1 1 auto;
+      min-height: 360px;
+      touch-action: none;
+      cursor: grab;
+    }
+    .lab-stage canvas:active { cursor: grabbing; }
+    .lab-stage canvas.no-drag { cursor: crosshair; }
+    .lab-stage canvas.default-cur { cursor: default; touch-action: pan-y; }
+
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--stage-panel);
+      border-bottom: 1px solid var(--stage-line);
+      font-size: 12px;
+      color: var(--stage-muted);
+    }
+    .stage-bar strong { color: var(--stage-ink); font-weight: 700; }
+    .stage-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      background: var(--stage-panel);
+      border-top: 1px solid var(--stage-line);
+      font-size: 12px;
+      color: var(--stage-muted);
+    }
+
+    .lab-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 24px;
+      border-left: 1px solid var(--line);
+      background: var(--surface);
+      min-width: 0;
+    }
+    .lab-deck-left {
+      border-left: 0;
+      border-right: 1px solid var(--line);
+      order: 0;
+    }
+    .deck-rule {
+      height: 1px;
+      border: 0;
+      margin: 0;
+      background: var(--line);
+    }
+    .deck-note {
+      font-size: 14px;
+      line-height: 1.58;
+      color: var(--ink-2);
+    }
+    .deck-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    /* Key-value readout row */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+      gap: 12px 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .metrics dt {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .metrics dd {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toggle Switch Row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+    .toggle-row:last-of-type { border-bottom: 0; }
+    .toggle-copy strong { display: block; font-size: 14px; line-height: 1.25; }
+    .toggle-copy small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--surface-soft);
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 2px;
+      background: var(--ink);
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background 0.16s ease;
+    }
+    .switch[aria-checked="true"] {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+    }
+    .switch[aria-checked="true"]::after {
+      background: var(--surface);
+      transform: translateX(20px);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: clamp(40px, 5vw, 68px) 0 clamp(48px, 6vw, 76px);
+      border-bottom: 1px solid var(--line-strong);
+      background-color: var(--paper);
+      background-image: var(--dot-grid);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: center;
+    }
+    .hero-copy h1 {
+      font-size: clamp(2.4rem, 4.4vw, 3.85rem);
+      line-height: 1.02;
+      margin-bottom: 20px;
+    }
+    .hero-copy .accent-word { color: var(--cobalt); }
+    .hero-lede {
+      max-width: 52ch;
+      font-size: clamp(16px, 1.35vw, 19px);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 20px;
+      margin-bottom: 24px;
+    }
+    .hero-prompt {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 48ch;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .hero-prompt strong { color: var(--ink); }
+
+    .hero-stage-card .lab-stage { min-height: 410px; }
+    .hero-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px 20px;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+
+    .hero-facts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: clamp(36px, 4.5vw, 52px);
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .hero-facts dt {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .hero-facts dd {
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    /* Pixel Chapter Extras */
+    .swatch-row {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    .swatch-box {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--r-inner);
+      border: 1px solid var(--line-strong);
+      background: rgb(255, 210, 40);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-inner);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .preset-btn:hover { border-color: var(--ink); }
+    .preset-chip {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      border: 1px solid var(--ink);
+    }
+
+    /* Projection Dual Canvas */
+    .dual-stage {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      background: var(--stage);
+      border-bottom: 1px solid var(--stage-line);
+    }
+    .dual-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .dual-pane + .dual-pane {
+      border-left: 1px solid var(--stage-line);
+    }
+    .dual-pane canvas {
+      display: block;
+      width: 100%;
+      height: 340px;
+      touch-action: pan-y;
+    }
+    .formula-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 24px;
+      padding: 16px 20px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .formula-strip strong { color: var(--cobalt); }
+    .proj-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 20px 28px;
+      align-items: end;
+      padding: 20px 24px;
+      background: var(--surface);
+    }
+
+    /* Coordinate Table */
+    .coord-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .coord-table th {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--line-strong);
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .coord-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+    .coord-table tr.is-selected {
+      background: var(--cobalt-soft);
+      font-weight: 600;
+    }
+    .coord-table tr { cursor: pointer; }
+    .coord-table tr:hover:not(.is-selected) { background: var(--surface-soft); }
+    .axis-x { color: var(--vermilion); }
+    .axis-y { color: var(--emerald); }
+    .axis-z { color: var(--cobalt); }
+
+    /* Alignment Meter (Lighting) */
+    .meter-track {
+      height: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      width: 75%;
+      height: 100%;
+      background: var(--ochre);
+      transform-origin: left;
+      transition: transform 0.12s ease;
+    }
+
+    /* Story Strip / Concept Callouts (no thick left border!) */
+    .key-points {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 28px;
+    }
+    .key-points article {
+      padding-top: 16px;
+      border-top: 2px solid var(--ink);
+    }
+    .key-points h3 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .key-points p {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    /* Inline Quick Brain Check */
+    .check {
+      display: grid;
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+      gap: 20px 36px;
+      align-items: start;
+      margin-top: 32px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-outer);
+    }
+    .check h3 {
+      font-size: 20px;
+      line-height: 1.2;
+      margin-top: 4px;
+    }
+    .check-prompt {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .check-opts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .check-opt {
+      min-height: 44px;
+      padding: 10px 12px;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--r-inner);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .check-opt:hover { border-color: var(--ink); }
+    .check-opt.is-right { background: var(--emerald-soft); border-color: var(--emerald); color: #064d33; }
+    .check-opt.is-wrong { background: var(--vermilion-soft); border-color: var(--vermilion); color: #7a1b0c; }
+    .check-feedback {
+      margin-top: 10px;
+      min-height: 22px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .check-feedback.is-right { color: #064d33; font-weight: 700; }
+    .check-feedback.is-wrong { color: #7a1b0c; font-weight: 700; }
+
+    /* Final Case Quiz */
+    .case-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .case-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-inner);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: left;
+    }
+    .case-step span { font-family: var(--font-mono); font-size: 12px; }
+    .case-step[aria-current="step"] {
+      border-color: var(--cobalt);
+      background: var(--cobalt-soft);
+      color: var(--ink);
+    }
+    .case-step.is-done {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: #064d33;
+    }
+
+    .case-options {
+      display: grid;
+      gap: 8px;
+    }
+    .case-opt {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      align-items: center;
+      min-height: 52px;
+      padding: 12px 14px;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--r-inner);
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .case-opt:hover:not(:disabled) { border-color: var(--ink); }
+    .case-opt b {
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 3px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .case-opt.is-right { background: var(--emerald-soft); border-color: var(--emerald); color: #064d33; }
+    .case-opt.is-right b { background: var(--emerald); border-color: var(--emerald); color: var(--surface); }
+    .case-opt.is-wrong { background: var(--vermilion-soft); border-color: var(--vermilion); color: #7a1b0c; }
+    .case-opt.is-wrong b { background: var(--vermilion); border-color: var(--vermilion); color: var(--surface); }
+
+    .case-feedback {
+      display: none;
+      padding: 14px 16px;
+      border-radius: var(--r-inner);
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .case-feedback.is-visible { display: block; }
+    .case-feedback.is-right { background: var(--emerald-soft); border-color: var(--emerald); color: #064d33; }
+    .case-feedback.is-wrong { background: var(--vermilion-soft); border-color: var(--vermilion); color: #7a1b0c; }
+    .case-feedback strong { display: block; margin-bottom: 2px; color: inherit; }
+
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .evidence-item {
+      padding: 14px;
+      border: 1px dashed var(--line);
+      border-radius: var(--r-inner);
+      background: var(--surface);
+      opacity: 0.52;
+    }
+    .evidence-item.is-unlocked {
+      opacity: 1;
+      border-style: solid;
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+    .evidence-item small { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .evidence-item.is-unlocked small { color: #064d33; }
+    .evidence-item strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .evidence-item span { display: block; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+
+    .finale {
+      display: none;
+      padding: clamp(24px, 4vw, 40px);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-outer);
+      box-shadow: 4px 4px 0 var(--line-strong);
+    }
+    .finale.is-visible { display: block; }
+    .finale-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .finale-score {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--emerald);
+    }
+    .finale-summary {
+      max-width: 72ch;
+      font-size: 16px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 48px 0 36px;
+      background: var(--ink);
+      color: var(--stage-muted);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(0, 0.7fr));
+      gap: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--stage-line);
+    }
+    .site-footer h2 {
+      font-size: 22px;
+      color: var(--surface);
+      margin-bottom: 10px;
+    }
+    .site-footer h3 {
+      font-size: 13px;
+      color: var(--surface);
+      margin-bottom: 12px;
+    }
+    .site-footer p {
+      color: var(--stage-muted);
+      font-size: 14px;
+      max-width: 44ch;
+    }
+    .site-footer li { margin-bottom: 8px; }
+    .site-footer a {
+      color: var(--stage-ink);
+      font-size: 14px;
+    }
+    .site-footer a:hover { color: #ff9c59; }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 20px;
+      font-size: 13px;
+      color: var(--stage-muted);
+    }
+    .footer-credits {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .footer-credits strong {
+      color: var(--stage-ink);
+      font-weight: 600;
+    }
+    .footer-ai-note {
+      font-size: 12px;
+      opacity: 0.82;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid,
+      .lab-split,
+      .lab-split-wide,
+      .check {
+        grid-template-columns: 1fr;
+      }
+      .lab-deck {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+      .lab-deck-left {
+        border-top: 0;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .dual-stage { grid-template-columns: 1fr; }
+      .dual-pane + .dual-pane { border-left: 0; border-top: 1px solid var(--stage-line); }
+      .proj-controls { grid-template-columns: 1fr 1fr; }
+      .proj-controls .seg { grid-column: 1 / -1; justify-self: start; }
+      .case-steps,
+      .evidence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 820px) {
+      .topnav, .nav-cta { display: none; }
+      .menu-toggle { display: inline-flex; }
+    }
+
+    @media (max-width: 640px) {
+      :root { --shell: calc(100% - 32px); }
+      .hero-controls { grid-template-columns: 1fr; }
+      .hero-facts,
+      .key-points,
+      .check-opts,
+      .formula-strip,
+      .proj-controls,
+      .footer-grid { grid-template-columns: 1fr; }
+      .lab-stage { min-height: 310px; }
+      .lab-stage canvas { min-height: 270px; }
+      .dual-pane canvas { height: 250px; }
+      .lab-deck { padding: 18px; }
+      .case-steps,
+      .evidence-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to lesson</a>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#hero">Flat Glass</a>
+      <nav class="topnav" aria-label="Lesson chapters">
+        <a href="#pixels" data-nav="pixels">Pixels</a>
+        <a href="#projection" data-nav="projection">Projection</a>
+        <a href="#depth" data-nav="depth">Depth</a>
+        <a href="#lighting" data-nav="lighting">Light</a>
+        <a href="#pipeline" data-nav="pipeline">Pipeline</a>
+      </nav>
+      <a class="nav-cta" href="#quiz">Final Quiz</a>
+      <button class="menu-toggle" type="button" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
+    </div>
+    <span class="progress-track" aria-hidden="true"><span class="progress-bar" id="progress-bar"></span></span>
+  </header>
+
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile chapters">
+    <a href="#hero">Start <span>00</span></a>
+    <a href="#pixels">Pixels and subpixels <span>01</span></a>
+    <a href="#geometry">Coordinates and triangles <span>02</span></a>
+    <a href="#projection">Perspective projection <span>03</span></a>
+    <a href="#depth">Depth and overlap <span>04</span></a>
+    <a href="#lighting">Light and shading <span>05</span></a>
+    <a href="#pipeline">Full pipeline sandbox <span>06</span></a>
+    <a href="#quiz">Final check <span>07</span></a>
+  </nav>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="shell">
+        <div class="hero-grid">
+          <header class="hero-copy">
+            <span class="kicker">Interactive visual guide · Computer graphics</span>
+            <h1 id="hero-title">Two dimensions.<br><span class="accent-word">Infinite depth.</span></h1>
+            <p class="hero-lede">Every video game world and spinning 3D model you have ever seen sits on a flat sheet of glass. Nothing pops out toward your face. Your screen is pulling off a brilliant math trick.</p>
+            <p class="hero-actions">
+              <a class="btn btn-primary" href="#pixels">Start exploring</a>
+              <a class="btn btn-ghost" href="#pipeline">Jump to the full pipeline</a>
+            </p>
+            <p class="hero-prompt"><strong>Try the trick first.</strong> Drag the model to spin it, then slide the tilt bar below to peek behind the glass and break the illusion.</p>
+          </header>
+
+          <figure class="lab hero-stage-card">
+            <div class="lab-stage">
+              <div class="stage-bar">
+                <strong>Live optical pane</strong>
+                <span id="hero-readout" class="mono">Glass tilt: 0° · Front view</span>
+              </div>
+              <canvas id="hero-canvas" role="img" aria-label="Interactive 3D model rendered onto a virtual glass pane. Drag to rotate the model, or tilt the pane sideways to reveal that the image is completely flat."></canvas>
+              <div class="stage-foot">
+                <span>Drag canvas to spin the object</span>
+                <span id="hero-flat-note">Looks solid from here</span>
+              </div>
+            </div>
+            <figcaption class="hero-controls">
+              <label class="field">
+                <span class="field-head">
+                  <span class="field-label">Tilt the glass pane</span>
+                  <output id="hero-tilt-out" for="hero-tilt">0°</output>
+                </span>
+                <input id="hero-tilt" type="range" min="0" max="72" value="0" step="1" />
+              </label>
+              <div class="seg" role="group" aria-label="Choose hero display mode">
+                <button type="button" data-hero-mode="lit" aria-pressed="true">Lit</button>
+                <button type="button" data-hero-mode="wire" aria-pressed="false">Wire</button>
+                <button type="button" data-hero-mode="pixels" aria-pressed="false">Pixels</button>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+
+        <dl class="hero-facts">
+          <div>
+            <dt>3 numbers per corner</dt>
+            <dd>Computers store every 3D shape as plain lists of X, Y, and Z coordinates.</dd>
+          </div>
+          <div>
+            <dt>1 tiny division</dt>
+            <dd>Dividing by distance Z shrinks faraway corners and creates instant perspective.</dd>
+          </div>
+          <div>
+            <dt>60 frames per second</dt>
+            <dd>Your screen repaints millions of flat red, green, and blue lights every moment.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- CHAPTER 01: PIXELS -->
+    <section class="band" id="pixels" aria-labelledby="pixels-title">
+      <div class="shell">
+        <header class="chapter-head">
+          <span class="kicker">Chapter 01 · Zoom all the way in</span>
+          <h2 id="pixels-title">Every picture is a flat grid of tiny colored lamps.</h2>
+          <p>Before we build a 3D world, look at the canvas itself. Put a magnifying glass against a monitor and every smooth curve breaks into tiny squares called <strong>pixels</strong>. Zoom closer and each pixel splits into three microscopic bars: <strong>Red</strong>, <strong>Green</strong>, and <strong>Blue</strong>. There is no yellow, white, or purple bulb. Only those three lamps shining at different brightness levels.</p>
+        </header>
+
+        <article class="lab lab-split">
+          <figure class="lab-stage">
+            <div class="stage-bar">
+              <strong>Screen microscope</strong>
+              <span id="px-mode-label" class="mono">1× · Normal distance</span>
+            </div>
+            <canvas id="px-canvas" class="no-drag" role="img" aria-label="Interactive screen microscope. Increase zoom to reveal the square pixel grid and then the red, green, and blue subpixel lamps inside each pixel."></canvas>
+            <figcaption class="stage-foot">
+              <span>Slide zoom to inspect one glowing square</span>
+              <span id="px-target-note" class="mono">Showing: Custom color</span>
+            </figcaption>
+          </figure>
+
+          <aside class="lab-deck">
+            <label class="field">
+              <span class="field-head">
+                <span class="field-label">Microscope zoom</span>
+                <output id="px-zoom-out" for="px-zoom">1×</output>
+              </span>
+              <input id="px-zoom" type="range" min="1" max="100" value="1" step="1" />
+              <span class="range-ends"><span>Normal view</span><span>Pixels</span><span>RGB lamps</span></span>
+            </label>
+
+            <hr class="deck-rule" />
+
+            <div class="swatch-row">
+              <span class="swatch-box" id="px-swatch" aria-hidden="true"></span>
+              <dl class="metrics" style="border-top:0;padding-top:0;">
+                <div>
+                  <dt>Mixed pixel</dt>
+                  <dd id="px-hex">#FFD228</dd>
+                </div>
+                <div>
+                  <dt>RGB triplet</dt>
+                  <dd id="px-rgb">255, 210, 40</dd>
+                </div>
+              </dl>
+            </div>
+
+            <fieldset class="field" style="gap:14px;">
+              <legend class="sr-only">Mix red, green, and blue lamp brightness</legend>
+              <label class="field">
+                <span class="field-head"><span class="field-label axis-x">Red lamp</span><output id="px-r-out">255</output></span>
+                <input id="px-r" class="range-r" type="range" min="0" max="255" value="255" />
+              </label>
+              <label class="field">
+                <span class="field-head"><span class="field-label axis-y">Green lamp</span><output id="px-g-out">210</output></span>
+                <input id="px-g" class="range-g" type="range" min="0" max="255" value="210" />
+              </label>
+              <label class="field">
+                <span class="field-head"><span class="field-label axis-z">Blue lamp</span><output id="px-b-out">40</output></span>
+                <input id="px-b" class="range-b" type="range" min="0" max="255" value="40" />
+              </label>
+            </fieldset>
+
+            <div class="preset-row" role="group" aria-label="Color presets">
+              <button class="preset-btn" type="button" data-rgb="255,210,40" data-name="Yellow"><span class="preset-chip" style="background:#ffd228;"></span>Yellow</button>
+              <button class="preset-btn" type="button" data-rgb="255,255,255" data-name="White"><span class="preset-chip" style="background:#ffffff;"></span>White</button>
+              <button class="preset-btn" type="button" data-rgb="38,210,235" data-name="Cyan"><span class="preset-chip" style="background:#26d2eb;"></span>Cyan</button>
+              <button class="preset-btn" type="button" data-rgb="220,70,210" data-name="Magenta"><span class="preset-chip" style="background:#dc46d2;"></span>Magenta</button>
+              <button class="preset-btn" type="button" data-rgb="20,24,31" data-name="Off"><span class="preset-chip" style="background:#14181f;"></span>Off</button>
+            </div>
+          </aside>
+        </article>
+
+        <aside class="check" aria-label="Quick brain check for pixels">
+          <div>
+            <span class="kicker" style="margin-bottom:4px;">Quick brain check</span>
+            <h3>How does a screen make yellow?</h3>
+          </div>
+          <div>
+            <p class="check-prompt">A pixel on your phone looks bright yellow. What is actually glowing inside it?</p>
+            <div class="check-opts" role="group" aria-label="Answer choices">
+              <button class="check-opt" type="button" data-check="px" data-ok="0">A tiny yellow bulb switched on alone.</button>
+              <button class="check-opt" type="button" data-check="px" data-ok="1">Red and green lamps glowing together.</button>
+              <button class="check-opt" type="button" data-check="px" data-ok="0">Blue and green lamps at half power.</button>
+            </div>
+            <p class="check-feedback" id="check-px-msg" aria-live="polite">Pick one, or zoom all the way into the Yellow preset above.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHAPTER 02: GEOMETRY -->
+    <section class="band band-alt" id="geometry" aria-labelledby="geo-title">
+      <div class="shell">
+        <header class="chapter-head">
+          <span class="kicker">Chapter 02 · Building with math</span>
+          <h2 id="geo-title">Inside memory, a 3D object is just a list of numbers.</h2>
+          <p>Your computer has no clay and no tiny empty room inside it. It stores a 3D shape as corner points called <strong>vertices</strong>, each using three coordinates: <strong class="axis-x">X</strong> (left and right), <strong class="axis-y">Y</strong> (up and down), and <strong class="axis-z">Z</strong> (forward and back). Connect three corners at a time and you get <strong>triangles</strong>. Graphics engineers love triangles because three points always lie perfectly flat, like a three legged stool that never wobbles.</p>
+        </header>
+
+        <article class="lab lab-split-wide">
+          <figure class="lab-stage">
+            <div class="stage-bar">
+              <strong>Vertex workshop</strong>
+              <span id="geo-count" class="mono">8 vertices · 12 triangles</span>
+            </div>
+            <canvas id="geo-canvas" role="img" aria-label="Interactive 3D coordinate space with colored X, Y, and Z axes. Drag to orbit the shape and edit any vertex using the sliders."></canvas>
+            <figcaption class="stage-foot">
+              <span>Drag to orbit · Gold ring marks selected corner</span>
+              <span class="mono"><span style="color:#f06a52;">X</span> · <span style="color:#34c78e;">Y</span> · <span style="color:#6c9bff;">Z</span></span>
+            </figcaption>
+          </figure>
+
+          <aside class="lab-deck">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+              <div class="seg" role="group" aria-label="Choose 3D shape">
+                <button type="button" data-geo-shape="cube" aria-pressed="true">Cube</button>
+                <button type="button" data-geo-shape="pyramid" aria-pressed="false">Pyramid</button>
+                <button type="button" data-geo-shape="crane" aria-pressed="false">Origami crane</button>
+              </div>
+              <div class="seg" role="group" aria-label="Choose mesh view">
+                <button type="button" data-geo-view="points" aria-pressed="false">Points</button>
+                <button type="button" data-geo-view="edges" aria-pressed="false">Edges</button>
+                <button type="button" data-geo-view="tris" aria-pressed="true">Triangles</button>
+              </div>
+            </div>
+
+            <hr class="deck-rule" />
+
+            <fieldset class="field" style="gap:12px;">
+              <legend class="field-label" id="geo-sel-label">Edit corner V0</legend>
+              <label class="field">
+                <span class="field-head"><span class="field-label axis-x">X position</span><output id="geo-x-out">−1.0</output></span>
+                <input id="geo-x" class="range-r" type="range" min="-2.2" max="2.2" step="0.1" value="-1" />
+              </label>
+              <label class="field">
+                <span class="field-head"><span class="field-label axis-y">Y position</span><output id="geo-y-out">−1.0</output></span>
+                <input id="geo-y" class="range-g" type="range" min="-2.2" max="2.2" step="0.1" value="-1" />
+              </label>
+              <label class="field">
+                <span class="field-head"><span class="field-label axis-z">Z position</span><output id="geo-z-out">−1.0</output></span>
+                <input id="geo-z" class="range-b" type="range" min="-2.2" max="2.2" step="0.1" value="-1" />
+              </label>
+            </fieldset>
+
+            <div style="max-height:142px;overflow:auto;border-top:1px solid var(--line);">
+              <table class="coord-table" aria-label="Vertex coordinate table">
+                <thead>
+                  <tr><th>Corner</th><th class="axis-x">X</th><th class="axis-y">Y</th><th class="axis-z">Z</th></tr>
+                </thead>
+                <tbody id="geo-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="deck-actions">
+              <button class="btn" type="button" id="geo-next">Next corner</button>
+              <button class="btn" type="button" id="geo-reset">Reset shape</button>
+            </div>
+          </aside>
+        </article>
+
+        <div class="key-points">
+          <article>
+            <h3>Vertices are dots</h3>
+            <p>Each corner is a single triple of numbers like <code class="mono">(1.0, 2.0, −1.0)</code> stored in a plain array.</p>
+          </article>
+          <article>
+            <h3>Triangles never bend</h3>
+            <p>A four corner square can twist like a potato chip. A three corner triangle stays strictly flat, which makes shading easy.</p>
+          </article>
+          <article>
+            <h3>Spinning is just math</h3>
+            <p>When you drag the cube, the computer multiplies every vertex by a tiny rotation formula and redraws the list.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 03: PROJECTION -->
+    <section class="band" id="projection" aria-labelledby="proj-title">
+      <div class="shell">
+        <header class="chapter-head">
+          <span class="kicker">Chapter 03 · The Camera Window</span>
+          <h2 id="proj-title">Stretch a string from an object to your eye. Mark where it hits the glass.</h2>
+          <p>Five hundred years ago, artists discovered how to draw convincing 3D rooms on flat paper. Imagine looking at a floating cube through a glass window. A straight ray of light travels from each corner of the cube to your eye. Wherever that ray pierces the window is the exact 2D pixel coordinate to paint.</p>
+        </header>
+
+        <article class="lab">
+          <div class="dual-stage">
+            <figure class="dual-pane">
+              <div class="stage-bar">
+                <strong>Side view · Light rays</strong>
+                <span class="mono">Eye · Glass · Object</span>
+              </div>
+              <canvas id="proj-side" class="default-cur" role="img" aria-label="Side view diagram showing rays traveling from a 3D cube through a vertical glass screen plane into the camera eye."></canvas>
+            </figure>
+            <figure class="dual-pane">
+              <div class="stage-bar">
+                <strong>What the glass sees</strong>
+                <span id="proj-mode-tag" class="mono">Perspective</span>
+              </div>
+              <canvas id="proj-front" role="img" aria-label="Front view showing the resulting 2D flat projection of the cube on the glass screen."></canvas>
+            </figure>
+          </div>
+
+          <div class="formula-strip" aria-live="polite">
+            <span id="proj-eq-x">x = d · X / Z = <strong>0.60</strong></span>
+            <span id="proj-eq-y">y = d · Y / Z = <strong>0.60</strong></span>
+          </div>
+
+          <div class="proj-controls">
+            <label class="field">
+              <span class="field-head">
+                <span class="field-label">Object distance (Z)</span>
+                <output id="proj-z-out" for="proj-z">4.0</output>
+              </span>
+              <input id="proj-z" type="range" min="2.4" max="8.0" step="0.1" value="4.0" />
+              <span class="range-ends"><span>Close (big)</span><span>Far (tiny)</span></span>
+            </label>
+
+            <label class="field">
+              <span class="field-head">
+                <span class="field-label">Glass distance / focal length (d)</span>
+                <output id="proj-d-out" for="proj-d">2.2</output>
+              </span>
+              <input id="proj-d" type="range" min="1.2" max="3.8" step="0.1" value="2.2" />
+              <span class="range-ends"><span>Wide lens</span><span>Zoom lens</span></span>
+            </label>
+
+            <div class="seg" role="group" aria-label="Choose projection method">
+              <button type="button" data-proj-mode="persp" aria-pressed="true">Perspective</button>
+              <button type="button" data-proj-mode="ortho" aria-pressed="false">Orthographic</button>
+            </div>
+          </div>
+        </article>
+
+        <aside class="check" aria-label="Quick brain check for perspective">
+          <div>
+            <span class="kicker" style="margin-bottom:4px;">Quick brain check</span>
+            <h3>Test the division rule.</h3>
+          </div>
+          <div>
+            <p class="check-prompt">In perspective mode, you push a cube twice as far away (Z goes from 3 to 6). What happens to its height on screen?</p>
+            <div class="check-opts" role="group" aria-label="Answer choices">
+              <button class="check-opt" type="button" data-check="proj" data-ok="0">It grows twice as tall.</button>
+              <button class="check-opt" type="button" data-check="proj" data-ok="0">It stays the exact same size.</button>
+              <button class="check-opt" type="button" data-check="proj" data-ok="1">It shrinks to half the height.</button>
+            </div>
+            <p class="check-feedback" id="check-proj-msg" aria-live="polite">Use the formula x = d · X / Z above, or drag the distance slider from 3.0 to 6.0.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHAPTER 04: DEPTH -->
+    <section class="band band-alt" id="depth" aria-labelledby="depth-title">
+      <div class="shell">
+        <header class="chapter-head">
+          <span class="kicker">Chapter 04 · Who stands in front?</span>
+          <h2 id="depth-title">Once everything is flat, which triangle wins the pixel?</h2>
+          <p>Squashing a 3D scene onto glass causes a traffic jam. Two objects in the same line of sight land on the exact same pixels. Draw them in the wrong order and far walls paint right over close ones. Sorting whole triangles back to front (called <strong>Painter's order</strong>) helps, until two huge shapes slice right through each other! Modern graphics cards solve this with a <strong>Z buffer</strong>: a hidden depth map that stores the exact distance of the closest dot at every single pixel.</p>
+        </header>
+
+        <article class="lab lab-split">
+          <figure class="lab-stage">
+            <div class="stage-bar">
+              <strong>Live software rasterizer</strong>
+              <span id="depth-status" class="mono">Depth buffer · Exact pixels</span>
+            </div>
+            <canvas id="depth-canvas" role="img" aria-label="Two interlocking colored plates rendered pixel by pixel. Switch between wrong order, painter's sort, and depth buffer to compare how overlaps are resolved."></canvas>
+            <figcaption class="stage-foot">
+              <span>Drag to rotate · Two plates crossing in an X</span>
+              <span id="depth-legend" class="mono">Color output</span>
+            </figcaption>
+          </figure>
+
+          <aside class="lab-deck">
+            <fieldset class="field">
+              <legend class="field-label">Choose sorting rule</legend>
+              <div class="seg" role="group" aria-label="Depth sorting mode" style="width:100%;">
+                <button type="button" data-depth-mode="broken" aria-pressed="false" style="flex:1;">Wrong order</button>
+                <button type="button" data-depth-mode="painter" aria-pressed="false" style="flex:1;">Painter's sort</button>
+                <button type="button" data-depth-mode="zbuf" aria-pressed="true" style="flex:1;">Depth buffer</button>
+              </div>
+            </fieldset>
+
+            <p class="deck-note" id="depth-explain"><strong>Depth buffer wins every tie.</strong> Before coloring any pixel, the renderer checks a hidden number for that exact dot. If the new pixel is closer to the camera, it replaces the old one. Even crossing plates intersect cleanly.</p>
+
+            <hr class="deck-rule" />
+
+            <div class="toggle-row">
+              <span class="toggle-copy">
+                <strong>Inspect the hidden depth map</strong>
+                <small>Bright white means close. Dark ink means far away.</small>
+              </span>
+              <button class="switch" type="button" role="switch" id="depth-map-toggle" aria-checked="false" aria-label="Toggle hidden depth map view"></button>
+            </div>
+
+            <div class="toggle-row">
+              <span class="toggle-copy">
+                <strong>Auto spin plates</strong>
+                <small>Pause anytime to drag and inspect the seam closely.</small>
+              </span>
+              <button class="switch" type="button" role="switch" id="depth-spin-toggle" aria-checked="true" aria-label="Toggle automatic rotation"></button>
+            </div>
+
+            <dl class="metrics">
+              <div>
+                <dt>Buffer grid</dt>
+                <dd id="depth-grid">640 × 400</dd>
+              </div>
+              <div>
+                <dt>Depth tests</dt>
+                <dd id="depth-tests">33,000</dd>
+              </div>
+            </dl>
+          </aside>
+        </article>
+      </div>
+    </section>
+
+    <!-- CHAPTER 05: LIGHTING -->
+    <section class="band" id="lighting" aria-labelledby="light-title">
+      <div class="shell">
+        <header class="chapter-head">
+          <span class="kicker">Chapter 05 · Painting fake shape</span>
+          <h2 id="light-title">Brightness tricks your brain into feeling curves.</h2>
+          <p>A circle painted one flat color looks like a paper sticker. Brighten the side facing a lamp and darken the side turning away, and your brain insists it is a solid ball. To compute brightness, every triangle carries an invisible arrow pointing straight outward called a <strong>normal</strong>. The computer checks the angle between that normal arrow and the lamp. Straight at the lamp gives full brightness. Facing away leaves it in shadow.</p>
+        </header>
+
+        <article class="lab lab-split">
+          <figure class="lab-stage">
+            <div class="stage-bar">
+              <strong>Shading studio</strong>
+              <span id="light-status" class="mono">Faceted · Per triangle</span>
+            </div>
+            <canvas id="light-canvas" role="img" aria-label="Interactive 3D lit model showing flat solid, faceted, and smooth shading styles with optional outward surface normal arrows."></canvas>
+            <figcaption class="stage-foot">
+              <span>Drag to rotate · Move lamp sliders to shift shadows</span>
+              <span id="light-angle-read" class="mono">Lamp azimuth: 38°</span>
+            </figcaption>
+          </figure>
+
+          <aside class="lab-deck">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;">
+              <div class="seg" role="group" aria-label="Choose lit shape">
+                <button type="button" data-light-shape="sphere" aria-pressed="true">Sphere</button>
+                <button type="button" data-light-shape="cube" aria-pressed="false">Cube</button>
+                <button type="button" data-light-shape="gem" aria-pressed="false">Gem</button>
+              </div>
+              <div class="seg" role="group" aria-label="Choose shading style">
+                <button type="button" data-light-mode="unlit" aria-pressed="false">Unlit</button>
+                <button type="button" data-light-mode="flat" aria-pressed="true">Faceted</button>
+                <button type="button" data-light-mode="smooth" aria-pressed="false">Smooth</button>
+              </div>
+            </div>
+
+            <label class="field">
+              <span class="field-head">
+                <span class="field-label">Lamp horizontal angle</span>
+                <output id="light-az-out" for="light-az">38°</output>
+              </span>
+              <input id="light-az" type="range" min="-180" max="180" value="38" step="1" />
+            </label>
+
+            <label class="field">
+              <span class="field-head">
+                <span class="field-label">Lamp height</span>
+                <output id="light-el-out" for="light-el">32°</output>
+              </span>
+              <input id="light-el" type="range" min="-60" max="80" value="32" step="1" />
+            </label>
+
+            <div class="toggle-row">
+              <span class="toggle-copy">
+                <strong>Show normal arrows</strong>
+                <small>See the outward arrow on each front facing triangle.</small>
+              </span>
+              <button class="switch" type="button" role="switch" id="light-norm-toggle" aria-checked="true" aria-label="Toggle surface normal arrows"></button>
+            </div>
+
+            <hr class="deck-rule" />
+
+            <div class="field">
+              <span class="field-head">
+                <span class="field-label">Front face light score</span>
+                <output id="light-dot-out">72%</output>
+              </span>
+              <div class="meter-track" aria-hidden="true"><div class="meter-fill" id="light-meter"></div></div>
+              <p class="deck-note" id="light-note" style="font-size:13px;">Facing angle: 44°. Warm direct light hits the center face.</p>
+            </div>
+          </aside>
+        </article>
+
+        <aside class="check" aria-label="Quick brain check for lighting">
+          <div>
+            <span class="kicker" style="margin-bottom:4px;">Quick brain check</span>
+            <h3>Follow the normal arrow.</h3>
+          </div>
+          <div>
+            <p class="check-prompt">A triangle's normal arrow points straight away from the lamp at 130 degrees. How much direct light hits that face?</p>
+            <div class="check-opts" role="group" aria-label="Answer choices">
+              <button class="check-opt" type="button" data-check="light" data-ok="0">Full 100% brightness.</button>
+              <button class="check-opt" type="button" data-check="light" data-ok="0">Exactly 50% brightness.</button>
+              <button class="check-opt" type="button" data-check="light" data-ok="1">Zero direct light. It sits in shadow.</button>
+            </div>
+            <p class="check-feedback" id="check-light-msg" aria-live="polite">Swing the lamp angle past 120° to see the front face drop into shadow.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CHAPTER 06: FULL PIPELINE -->
+    <section class="band band-alt band-dots" id="pipeline" aria-labelledby="pipe-title">
+      <div class="shell">
+        <header class="chapter-head">
+          <span class="kicker">Chapter 06 · Put the engine together</span>
+          <h2 id="pipe-title">Build a 3D frame one switch at a time.</h2>
+          <p>You now know the entire secret behind every modern 3D game. Your graphics card runs these exact five steps sixty times every second. Flip the switches below, or press <strong>Play build</strong>, to watch a flat cloud of dots turn into a shaded 3D object right inside this browser.</p>
+        </header>
+
+        <article class="lab lab-split">
+          <figure class="lab-stage">
+            <div class="stage-bar">
+              <strong>Graphics pipeline sandbox</strong>
+              <span id="pipe-stage-label" class="mono">5 of 5 stages active</span>
+            </div>
+            <canvas id="pipe-canvas" role="img" aria-label="Interactive full graphics pipeline sandbox. Toggle vertices, wireframe, perspective, depth fill, and lighting to assemble a 3D object step by step."></canvas>
+            <figcaption class="stage-foot">
+              <span>Drag to orbit · Lower resolution to see real raster pixels</span>
+              <span id="pipe-res-note" class="mono">Grid: 320 × 224 px</span>
+            </figcaption>
+          </figure>
+
+          <aside class="lab-deck" style="gap:14px;">
+            <div class="seg" role="group" aria-label="Choose pipeline model">
+              <button type="button" data-pipe-shape="crane" aria-pressed="true">Origami crane</button>
+              <button type="button" data-pipe-shape="cube" aria-pressed="false">Cube</button>
+              <button type="button" data-pipe-shape="gem" aria-pressed="false">Gem</button>
+            </div>
+
+            <fieldset>
+              <legend class="sr-only">Toggle graphics pipeline stages</legend>
+              <div class="toggle-row">
+                <span class="toggle-copy"><strong>01. Vertices</strong><small>Plot the raw X, Y, Z corner points.</small></span>
+                <button class="switch" type="button" role="switch" data-pipe="verts" aria-checked="true" aria-label="Toggle vertices"></button>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-copy"><strong>02. Wireframe</strong><small>Connect corners into flat triangles.</small></span>
+                <button class="switch" type="button" role="switch" data-pipe="wire" aria-checked="true" aria-label="Toggle wireframe"></button>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-copy"><strong>03. Perspective</strong><small>Divide by Z so far corners shrink.</small></span>
+                <button class="switch" type="button" role="switch" data-pipe="persp" aria-checked="true" aria-label="Toggle perspective"></button>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-copy"><strong>04. Depth fill</strong><small>Rasterize triangles with a Z buffer.</small></span>
+                <button class="switch" type="button" role="switch" data-pipe="fill" aria-checked="true" aria-label="Toggle depth fill"></button>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-copy"><strong>05. Lighting</strong><small>Shade each face using the lamp angle.</small></span>
+                <button class="switch" type="button" role="switch" data-pipe="light" aria-checked="true" aria-label="Toggle lighting"></button>
+              </div>
+            </fieldset>
+
+            <label class="field" style="padding-top:8px;border-top:1px solid var(--line);">
+              <span class="field-head">
+                <span class="field-label">Pixel resolution</span>
+                <output id="pipe-res-out" for="pipe-res">320 px wide</output>
+              </span>
+              <input id="pipe-res" type="range" min="32" max="420" step="8" value="320" />
+              <span class="range-ends"><span>Chunky retro</span><span>Sharp</span></span>
+            </label>
+
+            <div class="deck-actions">
+              <button class="btn btn-primary" type="button" id="pipe-play">Play build</button>
+              <button class="btn" type="button" id="pipe-step">Next stage</button>
+              <button class="btn" type="button" id="pipe-clear">Clear all</button>
+            </div>
+          </aside>
+        </article>
+      </div>
+    </section>
+
+    <!-- CHAPTER 07: FINAL CASE -->
+    <section class="band" id="quiz" aria-labelledby="quiz-title">
+      <div class="shell">
+        <header class="chapter-head">
+          <span class="kicker">Chapter 07 · Final check</span>
+          <h2 id="quiz-title">Five clues. Explain the whole illusion.</h2>
+          <p>You zoomed into pixels, moved corners, fired rays through glass, sorted overlaps, and aimed a virtual lamp. Answer five quick questions to unlock the complete blueprint of how a 2D screen shows 3D worlds.</p>
+        </header>
+
+        <ol class="case-steps" id="case-steps" aria-label="Quiz progress">
+          <li><button class="case-step" type="button" data-step="0" aria-current="step"><span>01</span> Pixels</button></li>
+          <li><button class="case-step" type="button" data-step="1"><span>02</span> Triangles</button></li>
+          <li><button class="case-step" type="button" data-step="2"><span>03</span> Projection</button></li>
+          <li><button class="case-step" type="button" data-step="3"><span>04</span> Depth</button></li>
+          <li><button class="case-step" type="button" data-step="4"><span>05</span> Verdict</button></li>
+        </ol>
+
+        <article class="lab lab-split-wide" id="case-workspace">
+          <aside class="lab-deck lab-deck-left">
+            <span class="kicker" id="case-tag" style="margin-bottom:0;">Clue 01 · Score 0 / 5</span>
+            <h3 id="case-q-title" style="font-size:26px;line-height:1.15;">What lives inside one white pixel?</h3>
+            <p class="deck-note" id="case-q-prompt"></p>
+            <div class="case-options" id="case-options"></div>
+            <div class="case-feedback" id="case-feedback" role="status" aria-live="polite"><strong></strong><span></span></div>
+            <div class="deck-actions" style="justify-content:space-between;align-items:center;">
+              <span id="case-hint" style="font-size:13px;color:var(--muted);">Pick the answer backed by what you tested.</span>
+              <button class="btn btn-primary" type="button" id="case-next" hidden>Next clue</button>
+            </div>
+          </aside>
+
+          <figure class="lab-stage" style="order:1;">
+            <div class="stage-bar">
+              <strong>Clue diagram</strong>
+              <span id="case-visual-tag" class="mono">01 / 05</span>
+            </div>
+            <canvas id="case-canvas" class="default-cur" role="img" aria-label="Animated visual summary matching the active quiz question."></canvas>
+            <figcaption class="stage-foot" id="case-caption">Every screen color is mixed from tiny red, green, and blue subpixels.</figcaption>
+          </figure>
+        </article>
+
+        <section class="finale" id="case-finale" aria-labelledby="finale-title">
+          <div class="finale-head">
+            <div>
+              <span class="kicker" style="margin-bottom:4px;">Investigation complete</span>
+              <h3 id="finale-title" style="font-size:clamp(26px,3vw,36px);">The illusion is unlocked.</h3>
+            </div>
+            <span class="finale-score" id="finale-score">5 / 5</span>
+          </div>
+          <p class="finale-summary">A flat screen never creates real depth. Instead, the computer stores 3D shapes as lists of <strong>X, Y, Z</strong> corners linked into flat triangles. It spins them with math, shrinks distant corners by dividing by <strong>Z</strong>, uses a hidden <strong>depth buffer</strong> to keep closer surfaces in front, and shades every triangle by comparing its outward arrow to a virtual lamp. Finally, millions of tiny <strong>red, green, and blue</strong> pixels light up, and your brain does the rest.</p>
+          <p id="finale-note" style="font-size:14px;color:var(--muted);margin-bottom:20px;"></p>
+          <button class="btn btn-ink" type="button" id="case-restart">Play quiz again</button>
+        </section>
+
+        <section class="evidence-grid" id="evidence-grid" aria-label="Collected clues">
+          <article class="evidence-item" data-ev="0"><small>Clue 01</small><strong>RGB grid</strong><span>Three tiny lamps mix every color.</span></article>
+          <article class="evidence-item" data-ev="1"><small>Clue 02</small><strong>Flat triangles</strong><span>Three points never wobble or twist.</span></article>
+          <article class="evidence-item" data-ev="2"><small>Clue 03</small><strong>Divide by Z</strong><span>Farther corners shrink toward center.</span></article>
+          <article class="evidence-item" data-ev="3"><small>Clue 04</small><strong>Depth buffer</strong><span>Closest pixel wins every overlap.</span></article>
+          <article class="evidence-item" data-ev="4"><small>Clue 05</small><strong>Light and shadow</strong><span>Facing angles make flat art feel solid.</span></article>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <div class="footer-grid">
+        <section>
+          <h2>Flat Glass, Deep World</h2>
+          <p>An interactive single file lesson exploring how flat 2D screens fool our eyes into seeing three dimensional worlds. Built with plain HTML, CSS, JavaScript, and a custom software rasterizer.</p>
+        </section>
+        <nav aria-label="Footer chapters">
+          <h3>Chapters</h3>
+          <ul>
+            <li><a href="#pixels">01. Pixels and subpixels</a></li>
+            <li><a href="#geometry">02. Coordinates and triangles</a></li>
+            <li><a href="#projection">03. Perspective projection</a></li>
+            <li><a href="#depth">04. Depth and overlap</a></li>
+            <li><a href="#lighting">05. Light and shading</a></li>
+            <li><a href="#pipeline">06. Full pipeline sandbox</a></li>
+            <li><a href="#quiz">07. Final check</a></li>
+          </ul>
+        </nav>
+        <section>
+          <h3>Further reading</h3>
+          <ul>
+            <li><a href="https://scratchapixel.com/" target="_blank" rel="noopener noreferrer">Scratchapixel graphics lessons</a></li>
+            <li><a href="https://gamemath.com/book/intro.html" target="_blank" rel="noopener noreferrer">3D Math Primer for Graphics</a></li>
+            <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API" target="_blank" rel="noopener noreferrer">MDN Canvas API reference</a></li>
+            <li><a href="https://en.wikipedia.org/wiki/Graphics_pipeline" target="_blank" rel="noopener noreferrer">Overview of the graphics pipeline</a></li>
+          </ul>
+        </section>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-credits">
+          <span><strong>Contributors:</strong> Al Sabit &amp; Al Sazed</span>
+          <span class="footer-ai-note">AI tools (Gemini and ChatGPT) were used for limited assistance.</span>
+          <span>Flat Glass, Deep World · Zero external scripts, zero tracking.</span>
+        </div>
+        <a href="#hero">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const fmtNum = (v, d = 1) => {
+      const s = v.toFixed(d);
+      return s.startsWith('-') ? '−' + s.slice(1) : s;
+    };
+    const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    /* ---------- Visibility Observer (pause offscreen loops) ---------- */
+    const visibleMap = new WeakMap();
+    const isVisible = (el) => visibleMap.get(el) !== false;
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) visibleMap.set(e.target, e.isIntersecting);
+      }, { rootMargin: '260px 0px', threshold: 0 });
+      $$('section[id]').forEach((s) => { visibleMap.set(s, true); io.observe(s); });
+    }
+
+    /* ---------- Shared Canvas DPR Resizer ---------- */
+    function fitCanvas(canvas) {
+      const r = canvas.getBoundingClientRect();
+      const w = Math.max(2, Math.round(r.width));
+      const h = Math.max(2, Math.round(r.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pw = Math.round(w * dpr);
+      const ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h, dpr };
+    }
+
+    /* ---------- Shared Pointer Orbit Helper ---------- */
+    function attachOrbit(canvas, state, onChange) {
+      let drag = null;
+      canvas.addEventListener('pointerdown', (e) => {
+        drag = { x: e.clientX, y: e.clientY, rx: state.rx, ry: state.ry };
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        state.ry = drag.ry + (e.clientX - drag.x) * 0.009;
+        state.rx = clamp(drag.rx + (e.clientY - drag.y) * 0.008, -1.25, 1.25);
+        if (onChange) onChange();
+      });
+      const end = () => { drag = null; };
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+      canvas.addEventListener('lostpointercapture', end);
+    }
+
+    /* ---------- Shared 3D Math & Software Rasterizer ---------- */
+    const V = {
+      sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+      add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+      dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+      cross: (a, b) => [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ],
+      norm: (a) => {
+        const l = Math.hypot(a[0], a[1], a[2]) || 1;
+        return [a[0] / l, a[1] / l, a[2] / l];
+      },
+      rotate: (p, rx, ry) => {
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const x1 = p[0] * cy + p[2] * sy;
+        const z1 = -p[0] * sy + p[2] * cy;
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const y2 = p[1] * cx - z1 * sx;
+        const z2 = p[1] * sx + z1 * cx;
+        return [x1, y2, z2];
+      }
+    };
+
+    function fixWinding(verts, faces, center = [0, 0, 0]) {
+      for (const f of faces) {
+        const a = verts[f[0]], b = verts[f[1]], c = verts[f[2]];
+        const n = V.cross(V.sub(b, a), V.sub(c, a));
+        const mid = [
+          (a[0] + b[0] + c[0]) / 3 - center[0],
+          (a[1] + b[1] + c[1]) / 3 - center[1],
+          (a[2] + b[2] + c[2]) / 3 - center[2]
+        ];
+        if (V.dot(n, mid) < 0) {
+          const tmp = f[1]; f[1] = f[2]; f[2] = tmp;
+        }
+      }
+      return { verts, faces };
+    }
+
+    function makeModel(kind) {
+      if (kind === 'cube') {
+        const v = [
+          [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1],
+          [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]
+        ];
+        const f = [
+          [0, 1, 2, [238, 241, 244]], [0, 2, 3, [238, 241, 244]],
+          [5, 4, 7, [196, 205, 216]], [5, 7, 6, [196, 205, 216]],
+          [3, 2, 6, [252, 202, 70]],  [3, 6, 7, [252, 202, 70]],
+          [4, 5, 1, [142, 154, 170]], [4, 1, 0, [142, 154, 170]],
+          [1, 5, 6, [238, 108, 38]],  [1, 6, 2, [238, 108, 38]],
+          [4, 0, 3, [212, 64, 38]],   [4, 3, 7, [212, 64, 38]]
+        ];
+        return fixWinding(v, f);
+      }
+      if (kind === 'pyramid') {
+        const v = [
+          [-1.1, -0.8, 1.1], [1.1, -0.8, 1.1], [1.1, -0.8, -1.1], [-1.1, -0.8, -1.1],
+          [0, 1.25, 0]
+        ];
+        const f = [
+          [0, 1, 4, [252, 202, 70]],
+          [1, 2, 4, [238, 108, 38]],
+          [2, 3, 4, [212, 64, 38]],
+          [3, 0, 4, [42, 179, 128]],
+          [0, 3, 2, [156, 168, 184]],
+          [0, 2, 1, [156, 168, 184]]
+        ];
+        return fixWinding(v, f, [0, -0.2, 0]);
+      }
+      if (kind === 'gem') {
+        const v = [
+          [0, 1.35, 0], [0, -1.35, 0],
+          [0.95, 0, 0.95], [-0.95, 0, 0.95], [-0.95, 0, -0.95], [0.95, 0, -0.95]
+        ];
+        const f = [
+          [0, 2, 3, [255, 168, 92]],  [0, 3, 4, [242, 122, 48]],
+          [0, 4, 5, [212, 82, 24]],   [0, 5, 2, [255, 204, 138]],
+          [1, 3, 2, [186, 64, 18]],   [1, 4, 3, [156, 52, 16]],
+          [1, 5, 4, [212, 82, 24]],   [1, 2, 5, [248, 146, 72]]
+        ];
+        return fixWinding(v, f);
+      }
+      if (kind === 'crane') {
+        // Classic folded paper origami crane (double-sided sheets)
+        const v = [
+          [0.44, -0.02, 0],       // 0 chest / neck base
+          [-0.44, -0.02, 0],      // 1 tail base
+          [0.02, 0.12, 0.34],     // 2 left wing root
+          [0.02, 0.12, -0.34],    // 3 right wing root
+          [0.0, -0.40, 0],        // 4 belly keel
+          [0.0, 0.28, 0],         // 5 top back peak
+          [-0.18, 0.78, 1.46],    // 6 left wing tip
+          [-0.50, 0.24, 0.68],    // 7 left trailing edge
+          [-0.18, 0.78, -1.46],   // 8 right wing tip
+          [-0.50, 0.24, -0.68],   // 9 right trailing edge
+          [0.88, 0.80, 0],        // 10 head top
+          [1.34, 0.70, 0],        // 11 beak tip
+          [0.64, 0.34, 0.11],     // 12 neck left crease
+          [0.64, 0.34, -0.11],    // 13 neck right crease
+          [-1.22, 0.88, 0],       // 14 tail tip
+          [-0.64, 0.28, 0.10],    // 15 tail left crease
+          [-0.64, 0.28, -0.10]    // 16 tail right crease
+        ];
+        const paperLight = [255, 240, 224];
+        const paperWarm = [252, 206, 164];
+        const orangeMain = [242, 114, 42];
+        const orangeDeep = [210, 78, 22];
+        const orangeBright = [255, 152, 74];
+        const f = [
+          // Body diamond (upper folds)
+          [0, 2, 5, orangeBright], [5, 2, 1, orangeMain],
+          [0, 5, 3, paperWarm],    [5, 3, 1, paperLight],
+          // Body diamond (lower belly folds)
+          [0, 4, 2, paperLight],   [2, 4, 1, paperWarm],
+          [0, 3, 4, orangeMain],   [3, 1, 4, orangeDeep],
+          // Left wing (two crisp paper pleats)
+          [0, 6, 2, orangeBright], [2, 6, 7, orangeMain], [2, 7, 1, paperWarm],
+          // Right wing (two crisp paper pleats)
+          [0, 3, 8, paperLight],   [3, 8, 9, paperWarm],  [3, 9, 1, orangeMain],
+          // Neck & folded beak
+          [0, 12, 10, orangeMain], [0, 10, 13, orangeDeep],
+          [12, 10, 11, paperLight],[10, 13, 11, paperWarm],
+          [0, 13, 12, orangeBright],
+          // Swept tail
+          [1, 14, 15, orangeBright], [1, 16, 14, orangeMain],
+          [1, 15, 16, paperWarm]
+        ];
+        return { verts: v, faces: f, doubleSided: true };
+      }
+      // High-segment UV sphere for crisp silhouette and smooth shading
+      const lat = 20, lon = 32, v = [], f = [];
+      for (let i = 0; i <= lat; i++) {
+        const th = Math.PI * i / lat;
+        const st = Math.sin(th), ct = Math.cos(th);
+        for (let j = 0; j < lon; j++) {
+          const ph = Math.PI * 2 * j / lon;
+          v.push([st * Math.cos(ph) * 1.15, ct * 1.15, st * Math.sin(ph) * 1.15]);
+        }
+      }
+      const col = [248, 132, 54];
+      for (let i = 0; i < lat; i++) {
+        for (let j = 0; j < lon; j++) {
+          const jn = (j + 1) % lon;
+          const a = i * lon + j, b = i * lon + jn, c = (i + 1) * lon + j, d = (i + 1) * lon + jn;
+          if (i > 0) f.push([a, b, c, col]);
+          if (i < lat - 1) f.push([b, d, c, col]);
+        }
+      }
+      return fixWinding(v, f);
+    }
+
+    function createRasterizer(rw, rh) {
+      const off = document.createElement('canvas');
+      off.width = rw; off.height = rh;
+      const octx = off.getContext('2d');
+      let img = octx.createImageData(rw, rh);
+      let dimg = octx.createImageData(rw, rh);
+      let zbuf = new Float32Array(rw * rh);
+      let tests = 0;
+
+      function resize(nw, nh) {
+        if (nw === rw && nh === rh) return;
+        rw = nw; rh = nh;
+        off.width = rw; off.height = rh;
+        img = octx.createImageData(rw, rh);
+        dimg = octx.createImageData(rw, rh);
+        zbuf = new Float32Array(rw * rh);
+      }
+
+      function clear(r, g, b) {
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255;
+        }
+        zbuf.fill(Infinity);
+        tests = 0;
+      }
+
+      function tri(x0, y0, z0, x1, y1, z1, x2, y2, z2, r, g, b, useZ = true) {
+        const area = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
+        if (Math.abs(area) < 0.01) return;
+        const invA = 1 / area;
+        const minX = Math.max(0, Math.floor(Math.min(x0, x1, x2)));
+        const maxX = Math.min(rw - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const minY = Math.max(0, Math.floor(Math.min(y0, y1, y2)));
+        const maxY = Math.min(rh - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const iz0 = 1 / z0, iz1 = 1 / z1, iz2 = 1 / z2;
+        const d = img.data;
+        for (let py = minY; py <= maxY; py++) {
+          const cy = py + 0.5;
+          for (let px = minX; px <= maxX; px++) {
+            const cx = px + 0.5;
+            const w0 = ((x2 - x1) * (cy - y1) - (y2 - y1) * (cx - x1)) * invA;
+            const w1 = ((x0 - x2) * (cy - y2) - (y0 - y2) * (cx - x2)) * invA;
+            const w2 = 1 - w0 - w1;
+            if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+            const z = 1 / (w0 * iz0 + w1 * iz1 + w2 * iz2);
+            const idx = py * rw + px;
+            tests++;
+            if (!useZ || z < zbuf[idx]) {
+              if (useZ) zbuf[idx] = z;
+              const o = idx * 4;
+              d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255;
+            }
+          }
+        }
+      }
+
+      function triSmooth(p0, n0, p1, n1, p2, n2, baseCol, lightDir) {
+        const [x0, y0, z0] = p0, [x1, y1, z1] = p1, [x2, y2, z2] = p2;
+        const area = (x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0);
+        if (Math.abs(area) < 0.01) return;
+        const invA = 1 / area;
+        const minX = Math.max(0, Math.floor(Math.min(x0, x1, x2)));
+        const maxX = Math.min(rw - 1, Math.ceil(Math.max(x0, x1, x2)));
+        const minY = Math.max(0, Math.floor(Math.min(y0, y1, y2)));
+        const maxY = Math.min(rh - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const iz0 = 1 / z0, iz1 = 1 / z1, iz2 = 1 / z2;
+        const d = img.data;
+        const [lx, ly, lz] = lightDir;
+        const hx = lx, hy = ly, hz = lz - 1;
+        const hl = Math.hypot(hx, hy, hz) || 1;
+        const hnx = hx / hl, hny = hy / hl, hnz = hz / hl;
+        for (let py = minY; py <= maxY; py++) {
+          const cy = py + 0.5;
+          for (let px = minX; px <= maxX; px++) {
+            const cx = px + 0.5;
+            const w0 = ((x2 - x1) * (cy - y1) - (y2 - y1) * (cx - x1)) * invA;
+            const w1 = ((x0 - x2) * (cy - y2) - (y0 - y2) * (cx - x2)) * invA;
+            const w2 = 1 - w0 - w1;
+            if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+            const z = 1 / (w0 * iz0 + w1 * iz1 + w2 * iz2);
+            const idx = py * rw + px;
+            if (z < zbuf[idx]) {
+              zbuf[idx] = z;
+              let nx = w0 * n0[0] + w1 * n1[0] + w2 * n2[0];
+              let ny = w0 * n0[1] + w1 * n1[1] + w2 * n2[1];
+              let nz = w0 * n0[2] + w1 * n1[2] + w2 * n2[2];
+              const nl = Math.hypot(nx, ny, nz) || 1;
+              nx /= nl; ny /= nl; nz /= nl;
+              const diff = Math.max(0, nx * lx + ny * ly + nz * lz);
+              const spec = Math.pow(Math.max(0, nx * hnx + ny * hny + nz * hnz), 22) * 0.42;
+              const shade = clamp(0.18 + diff * 0.82, 0, 1);
+              const o = idx * 4;
+              d[o] = clamp(Math.round(baseCol[0] * shade + spec * 255), 0, 255);
+              d[o + 1] = clamp(Math.round(baseCol[1] * shade + spec * 255), 0, 255);
+              d[o + 2] = clamp(Math.round(baseCol[2] * shade + spec * 255), 0, 255);
+              d[o + 3] = 255;
+            }
+          }
+        }
+      }
+
+      function present(ctx, w, h, showDepth = false, nearZ = 2.6, farZ = 6.2, smooth = false) {
+        if (showDepth) {
+          const out = dimg.data;
+          for (let i = 0; i < zbuf.length; i++) {
+            const z = zbuf[i];
+            const o = i * 4;
+            if (!Number.isFinite(z)) {
+              out[o] = 21; out[o + 1] = 20; out[o + 2] = 18; out[o + 3] = 255;
+            } else {
+              const t = 1 - clamp((z - nearZ) / (farZ - nearZ), 0, 1);
+              const v = Math.round(28 + t * 224);
+              out[o] = v; out[o + 1] = Math.max(0, v - 2); out[o + 2] = Math.max(0, v - 6); out[o + 3] = 255;
+            }
+          }
+          octx.putImageData(dimg, 0, 0);
+        } else {
+          octx.putImageData(img, 0, 0);
+        }
+        ctx.save();
+        ctx.imageSmoothingEnabled = smooth;
+        ctx.drawImage(off, 0, 0, w, h);
+        ctx.restore();
+      }
+
+      return {
+        get rw() { return rw; },
+        get rh() { return rh; },
+        get tests() { return tests; },
+        resize, clear, tri, triSmooth, present
+      };
+    }
+
+    function shadeFace(normal, base, lightDir, useLight = true) {
+      if (!useLight) return base;
+      const diff = Math.max(0, V.dot(normal, lightDir));
+      const s = 0.24 + diff * 0.76;
+      return [
+        clamp(Math.round(base[0] * s), 0, 255),
+        clamp(Math.round(base[1] * s), 0, 255),
+        clamp(Math.round(base[2] * s), 0, 255)
+      ];
+    }
+
+    function drawStageGrid(ctx, w, h, step = 28) {
+      ctx.fillStyle = '#151412';
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#332d26';
+      for (let y = step / 2; y < h; y += step) {
+        for (let x = step / 2; x < w; x += step) {
+          ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+        }
+      }
+    }
+
+    /* ---------- Top Navigation & Progress ---------- */
+    const progressBar = $('#progress-bar');
+    const navLinks = $$('.topnav a[data-nav]');
+    const navSections = ['pixels', 'projection', 'depth', 'lighting', 'pipeline'].map((id) => $('#' + id));
+    let scrollTick = false;
+
+    function updateNav() {
+      scrollTick = false;
+      const doc = document.documentElement;
+      const y = window.scrollY || 0;
+      const pct = clamp(y / Math.max(1, doc.scrollHeight - window.innerHeight), 0, 1);
+      progressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
+      let activeId = '';
+      const probe = window.innerHeight * 0.36;
+      for (const sec of navSections) {
+        if (sec && sec.getBoundingClientRect().top <= probe) activeId = sec.id;
+      }
+      navLinks.forEach((a) => {
+        if (a.dataset.nav === activeId) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    }
+    window.addEventListener('scroll', () => {
+      if (!scrollTick) { scrollTick = true; requestAnimationFrame(updateNav); }
+    }, { passive: true });
+    window.addEventListener('resize', updateNav);
+    updateNav();
+
+    const menuBtn = $('#menu-toggle');
+    const drawer = $('#mobile-drawer');
+    const closeDrawer = () => { drawer.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded', 'false'); };
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = drawer.classList.toggle('is-open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+    });
+    $$('a', drawer).forEach((a) => a.addEventListener('click', closeDrawer));
+    document.addEventListener('click', (e) => { if (!drawer.contains(e.target) && e.target !== menuBtn) closeDrawer(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+    /* ---------- Quick Brain Checks ---------- */
+    const checkCopy = {
+      px: {
+        right: 'Correct. Your eyes blend the nearby red and green lamps together and perceive bright yellow.',
+        wrong: 'Not quite. Screens only have red, green, and blue lamps. Red plus green makes yellow.'
+      },
+      proj: {
+        right: 'Spot on. Dividing by 2× the distance cuts the projected height right in half.',
+        wrong: 'Look at the division: y = d · Y / Z. Making Z twice as large makes y half as large.'
+      },
+      light: {
+        right: 'Exactly. Once the angle passes 90 degrees, the face points away from the lamp and gets zero direct light.',
+        wrong: 'Not quite. Light rays cannot pass through the solid back of the object, so that face receives zero direct light.'
+      }
+    };
+    $$('.check-opt').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.check;
+        const ok = btn.dataset.ok === '1';
+        $$(`.check-opt[data-check="${key}"]`).forEach((b) => b.classList.remove('is-right', 'is-wrong'));
+        btn.classList.add(ok ? 'is-right' : 'is-wrong');
+        const msg = $(`#check-${key}-msg`);
+        msg.textContent = ok ? checkCopy[key].right : checkCopy[key].wrong;
+        msg.className = 'check-feedback ' + (ok ? 'is-right' : 'is-wrong');
+      });
+    });
+
+    /* ---------- HERO LAB: Flat Glass Reveal ---------- */
+    (() => {
+      const sec = $('#hero');
+      const canvas = $('#hero-canvas');
+      const tiltInput = $('#hero-tilt');
+      const tiltOut = $('#hero-tilt-out');
+      const readout = $('#hero-readout');
+      const flatNote = $('#hero-flat-note');
+      const modeBtns = $$('[data-hero-mode]');
+      const model = makeModel('crane');
+      const state = { rx: 0.28, ry: -0.52, tilt: 0, mode: 'lit' };
+      const lightDir = V.norm([-0.55, 0.72, -0.45]);
+      const rast = createRasterizer(64, 48);
+
+      // Offscreen 2D screen image that gets warped when tilted
+      const screenBuf = document.createElement('canvas');
+      screenBuf.width = 420; screenBuf.height = 300;
+      const sctx = screenBuf.getContext('2d');
+
+      function renderFlatScreen() {
+        const sw = screenBuf.width, sh = screenBuf.height;
+        sctx.fillStyle = '#1b1916';
+        sctx.fillRect(0, 0, sw, sh);
+        sctx.strokeStyle = '#312b24';
+        sctx.lineWidth = 1;
+        for (let x = 30; x < sw; x += 30) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, sh); sctx.stroke(); }
+        for (let y = 30; y < sh; y += 30) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(sw, y); sctx.stroke(); }
+
+        const camZ = 4.9, f = 310;
+        const rot = model.verts.map((p) => V.rotate(p, state.rx, state.ry));
+
+        if (state.mode === 'pixels') {
+          rast.resize(64, 46);
+          rast.clear(27, 25, 22);
+          const pr = rot.map((p) => {
+            const z = p[2] + camZ;
+            return [32 + (p[0] * 48) / z, 25 - (p[1] * 48) / z, z];
+          });
+          for (const face of model.faces) {
+            const a = rot[face[0]], b = rot[face[1]], c = rot[face[2]];
+            let n = V.norm(V.cross(V.sub(b, a), V.sub(c, a)));
+            if (V.dot(n, V.sub(a, [0, 0, -camZ])) >= 0) {
+              if (!model.doubleSided) continue;
+              n = [-n[0], -n[1], -n[2]];
+            }
+            const col = shadeFace(n, face[3], lightDir, true);
+            const p0 = pr[face[0]], p1 = pr[face[1]], p2 = pr[face[2]];
+            rast.tri(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], col[0], col[1], col[2], true);
+          }
+          rast.present(sctx, sw, sh, false);
+          return;
+        }
+
+        const pr = rot.map((p) => {
+          const z = p[2] + camZ;
+          return [sw / 2 + (p[0] * f) / z, sh / 2 + 24 - (p[1] * f) / z, z];
+        });
+
+        const list = [];
+        for (const face of model.faces) {
+          const a = rot[face[0]], b = rot[face[1]], c = rot[face[2]];
+          let n = V.norm(V.cross(V.sub(b, a), V.sub(c, a)));
+          if (state.mode === 'lit' && V.dot(n, V.sub(a, [0, 0, -camZ])) >= 0) {
+            if (!model.doubleSided) continue;
+            n = [-n[0], -n[1], -n[2]];
+          }
+          const depth = (a[2] + b[2] + c[2]) / 3;
+          list.push({ face, n, depth });
+        }
+        list.sort((u, v) => v.depth - u.depth);
+
+        for (const item of list) {
+          const [i0, i1, i2, base] = item.face;
+          const p0 = pr[i0], p1 = pr[i1], p2 = pr[i2];
+          sctx.beginPath();
+          sctx.moveTo(p0[0], p0[1]);
+          sctx.lineTo(p1[0], p1[1]);
+          sctx.lineTo(p2[0], p2[1]);
+          sctx.closePath();
+          if (state.mode === 'lit') {
+            const col = shadeFace(item.n, base, lightDir, true);
+            sctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+            sctx.fill();
+            sctx.strokeStyle = 'rgba(21,20,18,0.28)';
+            sctx.lineWidth = 0.8;
+            sctx.stroke();
+          } else {
+            sctx.strokeStyle = '#ff8c42';
+            sctx.lineWidth = 1.6;
+            sctx.stroke();
+          }
+        }
+        if (state.mode === 'wire') {
+          sctx.fillStyle = '#fcca46';
+          for (const p of pr) {
+            sctx.fillRect(p[0] - 3, p[1] - 3, 6, 6);
+          }
+        }
+      }
+
+      function draw() {
+        const { ctx, w, h } = fitCanvas(canvas);
+        drawStageGrid(ctx, w, h, 26);
+        renderFlatScreen();
+
+        const deg = state.tilt;
+        const rad = (deg * Math.PI) / 180;
+        const scaleX = Math.max(0.06, Math.cos(rad));
+        const skewY = Math.sin(rad) * 0.24;
+        const paneW = Math.min(w * 0.82, 420);
+        const paneH = paneW * (300 / 420);
+        const maxH = h * 0.78;
+        const fit = paneH > maxH ? maxH / paneH : 1;
+        const pw = paneW * fit;
+        const ph = paneH * fit;
+        const cx = w / 2;
+        const cy = h / 2;
+
+        // Draw subtle thickness of glass slab when tilted
+        const thick = Math.sin(rad) * 14;
+        if (thick > 1) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.transform(scaleX, -skewY, 0, 1, 0, 0);
+          ctx.fillStyle = '#2d3b4d';
+          ctx.fillRect(-pw / 2 - thick / scaleX, -ph / 2, thick / scaleX, ph);
+          ctx.strokeStyle = '#5b7290';
+          ctx.lineWidth = 1.2 / scaleX;
+          ctx.strokeRect(-pw / 2 - thick / scaleX, -ph / 2, thick / scaleX, ph);
+          ctx.restore();
+        }
+
+        // Draw flat screen pane with painted 2D image
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.transform(scaleX, -skewY, 0, 1, 0, 0);
+        ctx.drawImage(screenBuf, -pw / 2, -ph / 2, pw, ph);
+        ctx.strokeStyle = deg > 8 ? '#fcca46' : '#4a5c73';
+        ctx.lineWidth = deg > 8 ? 2.5 : 1.5;
+        ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
+        ctx.restore();
+
+        // Callout annotation when tilted enough
+        if (deg >= 28) {
+          ctx.fillStyle = '#fcca46';
+          ctx.font = '600 12px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('Completely flat! Thickness: 0 units of 3D depth.', cx, h - 20);
+        }
+      }
+
+      function updateUI() {
+        const d = state.tilt;
+        tiltOut.textContent = `${d}°`;
+        readout.textContent = d === 0 ? 'Glass tilt: 0° · Front view' : `Glass tilt: ${d}° · Side peek`;
+        flatNote.textContent = d < 18 ? 'Looks solid from here' : d < 48 ? 'Wait... it is squashing!' : 'Caught! Just flat paint on glass';
+      }
+
+      attachOrbit(canvas, state, draw);
+      tiltInput.addEventListener('input', () => {
+        state.tilt = Number(tiltInput.value);
+        updateUI();
+        draw();
+      });
+      modeBtns.forEach((b) => b.addEventListener('click', () => {
+        state.mode = b.dataset.heroMode;
+        modeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw();
+      }));
+
+      let last = performance.now();
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (!isVisible(sec)) { last = now; return; }
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (!reducedMotion && state.tilt < 55) state.ry += dt * 0.36;
+        draw();
+      }
+      new ResizeObserver(draw).observe(canvas);
+      updateUI();
+      draw();
+      requestAnimationFrame(loop);
+    })();
+
+    /* ---------- CHAPTER 01: PIXEL MICROSCOPE ---------- */
+    (() => {
+      const canvas = $('#px-canvas');
+      const zoomIn = $('#px-zoom');
+      const rIn = $('#px-r'), gIn = $('#px-g'), bIn = $('#px-b');
+      const state = { zoom: 1, r: 255, g: 210, b: 40, name: 'Yellow' };
+
+      function toHex(n) { return n.toString(16).padStart(2, '0').toUpperCase(); }
+
+      function updateUI() {
+        const hex = `#${toHex(state.r)}${toHex(state.g)}${toHex(state.b)}`;
+        $('#px-zoom-out').textContent = `${state.zoom}×`;
+        $('#px-r-out').textContent = String(state.r);
+        $('#px-g-out').textContent = String(state.g);
+        $('#px-b-out').textContent = String(state.b);
+        $('#px-hex').textContent = hex;
+        $('#px-rgb').textContent = `${state.r}, ${state.g}, ${state.b}`;
+        $('#px-swatch').style.background = `rgb(${state.r},${state.g},${state.b})`;
+        $('#px-target-note').textContent = `Showing: ${state.name}`;
+        $('#px-mode-label').textContent = state.zoom < 18
+          ? `${state.zoom}× · Normal distance`
+          : state.zoom < 52
+            ? `${state.zoom}× · Pixel squares`
+            : `${state.zoom}× · RGB subpixels`;
+      }
+
+      function draw() {
+        const { ctx, w, h } = fitCanvas(canvas);
+        ctx.fillStyle = '#0d1117';
+        ctx.fillRect(0, 0, w, h);
+
+        const z = state.zoom;
+        // Cell size grows smoothly from 6px to 140px
+        const cell = lerp(6, Math.min(w, h) * 0.44, Math.pow((z - 1) / 99, 1.45));
+        const cols = Math.ceil(w / cell) + 2;
+        const rows = Math.ceil(h / cell) + 2;
+        const offX = (w - cols * cell) / 2;
+        const offY = (h - rows * cell) / 2;
+        const subReveal = clamp((z - 42) / 36, 0, 1);
+        const gridReveal = clamp((z - 10) / 22, 0, 1);
+
+        // Draw a simple crisp glowing shape at low zoom (a circle in the center) that fills the screen as you zoom into its center pixel
+        const shapeRadius = Math.min(w, h) * 0.32 * (1 + Math.pow((z - 1) / 14, 1.7));
+
+        if (z <= 5) {
+          ctx.fillStyle = 'rgb(22,28,38)';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = `rgb(${state.r},${state.g},${state.b})`;
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, shapeRadius, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = offX + c * cell;
+            const y = offY + r * cell;
+            const cx = x + cell / 2;
+            const cy = y + cell / 2;
+            const dist = Math.hypot(cx - w / 2, cy - h / 2);
+            const inside = dist <= shapeRadius;
+            const pr = inside ? state.r : 22;
+            const pg = inside ? state.g : 28;
+            const pb = inside ? state.b : 38;
+
+            const pad = gridReveal * Math.max(1, cell * 0.06);
+            const iw = Math.max(1, cell - pad * 2);
+            const ih = Math.max(1, cell - pad * 2);
+
+            if (subReveal < 0.05) {
+              ctx.fillStyle = `rgb(${pr},${pg},${pb})`;
+              ctx.fillRect(x + pad, y + pad, iw, ih);
+            } else {
+              // Blend from solid pixel to 3 distinct RGB vertical subpixel bars
+              ctx.fillStyle = '#090c10';
+              ctx.fillRect(x + pad, y + pad, iw, ih);
+              const gap = Math.max(1, iw * 0.06 * subReveal);
+              const bw = (iw - gap * 2) / 3;
+              const mix = 1 - subReveal;
+              // Red bar
+              ctx.fillStyle = `rgb(${Math.round(pr)},${Math.round(pg * mix)},${Math.round(pb * mix)})`;
+              ctx.fillRect(x + pad, y + pad, bw, ih);
+              // Green bar
+              ctx.fillStyle = `rgb(${Math.round(pr * mix)},${Math.round(pg)},${Math.round(pb * mix)})`;
+              ctx.fillRect(x + pad + bw + gap, y + pad, bw, ih);
+              // Blue bar
+              ctx.fillStyle = `rgb(${Math.round(pr * mix)},${Math.round(pg * mix)},${Math.round(pb)})`;
+              ctx.fillRect(x + pad + (bw + gap) * 2, y + pad, bw, ih);
+
+              // Label the center pixel's 3 lamps when zoomed far in
+              if (subReveal > 0.7 && Math.abs(cx - w / 2) < cell * 0.6 && Math.abs(cy - h / 2) < cell * 0.6 && bw > 22) {
+                ctx.font = '600 12px "IBM Plex Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = pr > 110 ? '#11161d' : '#eef2f6';
+                ctx.fillText('R', x + pad + bw / 2, y + pad + ih / 2 + 4);
+                ctx.fillStyle = pg > 110 ? '#11161d' : '#eef2f6';
+                ctx.fillText('G', x + pad + bw + gap + bw / 2, y + pad + ih / 2 + 4);
+                ctx.fillStyle = pb > 110 ? '#11161d' : '#eef2f6';
+                ctx.fillText('B', x + pad + (bw + gap) * 2 + bw / 2, y + pad + ih / 2 + 4);
+              }
+            }
+          }
+        }
+        }
+
+        // Magnifier frame around the center pixel at low/mid zoom
+        if (z < 68) {
+          const box = clamp(cell * 1.4, 22, 92);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(w / 2 - box / 2, h / 2 - box / 2, box, box);
+        }
+      }
+
+      zoomIn.addEventListener('input', () => { state.zoom = Number(zoomIn.value); updateUI(); draw(); });
+      [rIn, gIn, bIn].forEach((el) => el.addEventListener('input', () => {
+        state.r = Number(rIn.value);
+        state.g = Number(gIn.value);
+        state.b = Number(bIn.value);
+        state.name = 'Custom';
+        updateUI();
+        draw();
+      }));
+      $$('.preset-btn').forEach((btn) => btn.addEventListener('click', () => {
+        const [r, g, b] = btn.dataset.rgb.split(',').map(Number);
+        state.r = r; state.g = g; state.b = b; state.name = btn.dataset.name;
+        rIn.value = r; gIn.value = g; bIn.value = b;
+        updateUI();
+        draw();
+      }));
+
+      new ResizeObserver(draw).observe(canvas);
+      updateUI();
+      draw();
+    })();
+
+    /* ---------- CHAPTER 02: GEOMETRY & VERTICES ---------- */
+    (() => {
+      const canvas = $('#geo-canvas');
+      const tbody = $('#geo-tbody');
+      const xIn = $('#geo-x'), yIn = $('#geo-y'), zIn = $('#geo-z');
+      const state = { shape: 'cube', view: 'tris', rx: 0.36, ry: 0.58, sel: 0, model: makeModel('cube') };
+      const lightDir = V.norm([-0.5, 0.7, -0.5]);
+
+      function syncTable() {
+        $('#geo-count').textContent = `${state.model.verts.length} vertices · ${state.model.faces.length} triangles`;
+        tbody.innerHTML = state.model.verts.map((p, i) => `
+          <tr class="${i === state.sel ? 'is-selected' : ''}" data-vi="${i}">
+            <td>V${i}</td>
+            <td>${fmtNum(p[0])}</td>
+            <td>${fmtNum(p[1])}</td>
+            <td>${fmtNum(p[2])}</td>
+          </tr>
+        `).join('');
+        $$('tr', tbody).forEach((tr) => tr.addEventListener('click', () => {
+          state.sel = Number(tr.dataset.vi);
+          syncSliders();
+          syncTable();
+          draw();
+        }));
+      }
+
+      function syncSliders() {
+        const p = state.model.verts[state.sel];
+        $('#geo-sel-label').textContent = `Edit corner V${state.sel}`;
+        xIn.value = p[0].toFixed(1);
+        yIn.value = p[1].toFixed(1);
+        zIn.value = p[2].toFixed(1);
+        $('#geo-x-out').textContent = fmtNum(p[0]);
+        $('#geo-y-out').textContent = fmtNum(p[1]);
+        $('#geo-z-out').textContent = fmtNum(p[2]);
+      }
+
+      function draw() {
+        const { ctx, w, h } = fitCanvas(canvas);
+        drawStageGrid(ctx, w, h, 28);
+        const camZ = 5.4, f = Math.min(w, h) * 0.92;
+        const proj = (pt) => {
+          const r = V.rotate(pt, state.rx, state.ry);
+          const z = r[2] + camZ;
+          return [w / 2 + (r[0] * f) / z, h / 2 - (r[1] * f) / z, z, r];
+        };
+
+        // Draw X, Y, Z axes
+        const o = proj([0, 0, 0]);
+        const axes = [
+          [[2.1, 0, 0], '#f06a52', 'X'],
+          [[0, 2.1, 0], '#34c78e', 'Y'],
+          [[0, 0, 2.1], '#6c9bff', 'Z']
+        ];
+        ctx.font = '600 12px "IBM Plex Mono", monospace';
+        for (const [end, col, label] of axes) {
+          const e = proj(end);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
+          ctx.fillStyle = col;
+          ctx.fillText(label, e[0] + 6, e[1] + 4);
+        }
+
+        const pts = state.model.verts.map(proj);
+
+        if (state.view === 'tris') {
+          const list = state.model.faces.map((face) => {
+            const a = pts[face[0]][3], b = pts[face[1]][3], c = pts[face[2]][3];
+            const n = V.norm(V.cross(V.sub(b, a), V.sub(c, a)));
+            return { face, n, z: (a[2] + b[2] + c[2]) / 3 };
+          }).sort((u, v) => v.z - u.z);
+          for (const item of list) {
+            const [i0, i1, i2, base] = item.face;
+            const col = shadeFace(item.n, base, lightDir, true);
+            ctx.beginPath();
+            ctx.moveTo(pts[i0][0], pts[i0][1]);
+            ctx.lineTo(pts[i1][0], pts[i1][1]);
+            ctx.lineTo(pts[i2][0], pts[i2][1]);
+            ctx.closePath();
+            ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},0.86)`;
+            ctx.fill();
+            ctx.strokeStyle = '#11161d';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+        } else if (state.view === 'edges') {
+          ctx.strokeStyle = '#ff9c59';
+          ctx.lineWidth = 1.6;
+          for (const [i0, i1, i2] of state.model.faces) {
+            ctx.beginPath();
+            ctx.moveTo(pts[i0][0], pts[i0][1]);
+            ctx.lineTo(pts[i1][0], pts[i1][1]);
+            ctx.lineTo(pts[i2][0], pts[i2][1]);
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+
+        // Draw vertices
+        pts.forEach((p, i) => {
+          const sel = i === state.sel;
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], sel ? 7 : 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = sel ? '#fcca46' : '#eef2f6';
+          ctx.fill();
+          ctx.strokeStyle = '#11161d';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          if (sel || state.view === 'points') {
+            ctx.fillStyle = sel ? '#fcca46' : '#b7c4d4';
+            ctx.font = '600 11px "IBM Plex Mono", monospace';
+            ctx.fillText(`V${i}`, p[0] + 9, p[1] - 6);
+          }
+        });
+      }
+
+      attachOrbit(canvas, state, draw);
+      [xIn, yIn, zIn].forEach((el) => el.addEventListener('input', () => {
+        const p = state.model.verts[state.sel];
+        p[0] = Number(xIn.value); p[1] = Number(yIn.value); p[2] = Number(zIn.value);
+        syncSliders();
+        syncTable();
+        draw();
+      }));
+      $$('[data-geo-shape]').forEach((b) => b.addEventListener('click', () => {
+        state.shape = b.dataset.geoShape;
+        state.model = makeModel(state.shape);
+        state.sel = 0;
+        $$('[data-geo-shape]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        syncSliders(); syncTable(); draw();
+      }));
+      $$('[data-geo-view]').forEach((b) => b.addEventListener('click', () => {
+        state.view = b.dataset.geoView;
+        $$('[data-geo-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw();
+      }));
+      $('#geo-next').addEventListener('click', () => {
+        state.sel = (state.sel + 1) % state.model.verts.length;
+        syncSliders(); syncTable(); draw();
+      });
+      $('#geo-reset').addEventListener('click', () => {
+        state.model = makeModel(state.shape);
+        syncSliders(); syncTable(); draw();
+      });
+
+      new ResizeObserver(draw).observe(canvas);
+      syncSliders(); syncTable(); draw();
+    })();
+
+    /* ---------- CHAPTER 03: PROJECTION RAY MACHINE ---------- */
+    (() => {
+      const sec = $('#projection');
+      const sideC = $('#proj-side');
+      const frontC = $('#proj-front');
+      const zIn = $('#proj-z'), dIn = $('#proj-d');
+      const cube = makeModel('cube');
+      const state = { z: 4.0, d: 2.2, mode: 'persp', rx: 0.25, ry: 0.55 };
+
+      function draw() {
+        const s = fitCanvas(sideC);
+        const f = fitCanvas(frontC);
+        drawStageGrid(s.ctx, s.w, s.h, 26);
+        drawStageGrid(f.ctx, f.w, f.h, 26);
+
+        const persp = state.mode === 'persp';
+        const rot = cube.verts.map((p) => {
+          const r = V.rotate(p, state.rx, state.ry);
+          return [r[0] * 0.72, r[1] * 0.72, r[2] * 0.72 + state.z];
+        });
+
+        // --- Side view (X-axis = Z depth from 0 to 9.6, Y-axis = Y height) ---
+        const sc = s.ctx;
+        const padL = 42, padR = 24;
+        const worldMaxZ = 9.4;
+        const mapZ = (z) => padL + (z / worldMaxZ) * (s.w - padL - padR);
+        const scaleY = (s.w - padL - padR) / worldMaxZ;
+        const mapY = (y) => s.h / 2 - y * scaleY;
+        const eyeX = mapZ(0), eyeY = mapY(0);
+        const glassX = mapZ(state.d);
+
+        // Optical center axis
+        sc.strokeStyle = '#334155';
+        sc.setLineDash([5, 5]);
+        sc.beginPath(); sc.moveTo(eyeX, eyeY); sc.lineTo(s.w - 10, eyeY); sc.stroke();
+        sc.setLineDash([]);
+
+        // Glass window plane
+        const glassHalfH = s.h * 0.38;
+        sc.fillStyle = 'rgba(255, 140, 66, 0.14)';
+        sc.fillRect(glassX - 4, eyeY - glassHalfH, 8, glassHalfH * 2);
+        sc.strokeStyle = '#ff8c42';
+        sc.lineWidth = 2.2;
+        sc.beginPath(); sc.moveTo(glassX, eyeY - glassHalfH); sc.lineTo(glassX, eyeY + glassHalfH); sc.stroke();
+        sc.fillStyle = '#ffb07a';
+        sc.font = '600 11px "IBM Plex Mono", monospace';
+        sc.textAlign = 'center';
+        sc.fillText('Glass', glassX, eyeY - glassHalfH - 10);
+
+        // Rays from each vertex
+        for (let i = 0; i < rot.length; i++) {
+          const p = rot[i];
+          const px = mapZ(p[2]), py = mapY(p[1]);
+          const hitY = persp ? (state.d * p[1]) / p[2] : p[1];
+          const hy = mapY(hitY);
+          const isTracked = i === 2;
+          sc.strokeStyle = isTracked ? '#fcca46' : 'rgba(255, 140, 66, 0.45)';
+          sc.lineWidth = isTracked ? 2 : 1;
+          sc.beginPath();
+          sc.moveTo(px, py);
+          if (persp) sc.lineTo(eyeX, eyeY);
+          else sc.lineTo(eyeX, py);
+          sc.stroke();
+
+          // Hit dot on glass
+          sc.fillStyle = isTracked ? '#fcca46' : '#ff8c42';
+          sc.fillRect(glassX - 3, hy - 3, 6, 6);
+        }
+
+        // Draw cube edges in side view
+        sc.strokeStyle = '#eef2f6';
+        sc.lineWidth = 1.4;
+        for (const [i0, i1, i2] of cube.faces) {
+          sc.beginPath();
+          sc.moveTo(mapZ(rot[i0][2]), mapY(rot[i0][1]));
+          sc.lineTo(mapZ(rot[i1][2]), mapY(rot[i1][1]));
+          sc.lineTo(mapZ(rot[i2][2]), mapY(rot[i2][1]));
+          sc.closePath();
+          sc.stroke();
+        }
+        // Highlight tracked vertex 2
+        const tv = rot[2];
+        sc.fillStyle = '#fcca46';
+        sc.beginPath(); sc.arc(mapZ(tv[2]), mapY(tv[1]), 5.5, 0, Math.PI * 2); sc.fill();
+
+        // Eye mark
+        if (persp) {
+          sc.fillStyle = '#f06a52';
+          sc.beginPath(); sc.arc(eyeX, eyeY, 6, 0, Math.PI * 2); sc.fill();
+          sc.fillStyle = '#eef2f6';
+          sc.fillText('Eye', eyeX, eyeY + 22);
+        } else {
+          sc.fillStyle = '#eef2f6';
+          sc.fillText('Parallel', eyeX + 8, eyeY + 22);
+        }
+
+        // --- Front view (what the glass sees) ---
+        const fc = f.ctx;
+        const unit = Math.min(f.w, f.h) * 0.42;
+        const pr = rot.map((p) => {
+          const sx = persp ? (state.d * p[0]) / p[2] : p[0] * (state.d / 3.8);
+          const sy = persp ? (state.d * p[1]) / p[2] : p[1] * (state.d / 3.8);
+          return [f.w / 2 + sx * unit, f.h / 2 - sy * unit];
+        });
+
+        // Subtle crosshair
+        fc.strokeStyle = '#2c3848';
+        fc.lineWidth = 1;
+        fc.beginPath();
+        fc.moveTo(f.w / 2, 16); fc.lineTo(f.w / 2, f.h - 16);
+        fc.moveTo(16, f.h / 2); fc.lineTo(f.w - 16, f.h / 2);
+        fc.stroke();
+
+        // Projected wireframe
+        fc.strokeStyle = '#eef2f6';
+        fc.lineWidth = 1.8;
+        for (const [i0, i1, i2] of cube.faces) {
+          fc.beginPath();
+          fc.moveTo(pr[i0][0], pr[i0][1]);
+          fc.lineTo(pr[i1][0], pr[i1][1]);
+          fc.lineTo(pr[i2][0], pr[i2][1]);
+          fc.closePath();
+          fc.stroke();
+        }
+        pr.forEach((p, i) => {
+          fc.fillStyle = i === 2 ? '#fcca46' : '#ff8c42';
+          fc.beginPath(); fc.arc(p[0], p[1], i === 2 ? 5.5 : 3.2, 0, Math.PI * 2); fc.fill();
+        });
+
+        // Live equation readout for tracked vertex 2
+        const resX = persp ? (state.d * tv[0]) / tv[2] : tv[0];
+        const resY = persp ? (state.d * tv[1]) / tv[2] : tv[1];
+        if (persp) {
+          $('#proj-eq-x').innerHTML = `x = ${fmtNum(state.d)} · ${fmtNum(tv[0], 2)} / ${fmtNum(tv[2], 2)} = <strong>${fmtNum(resX, 2)}</strong>`;
+          $('#proj-eq-y').innerHTML = `y = ${fmtNum(state.d)} · ${fmtNum(tv[1], 2)} / ${fmtNum(tv[2], 2)} = <strong>${fmtNum(resY, 2)}</strong>`;
+        } else {
+          $('#proj-eq-x').innerHTML = `x = X (no division by Z) = <strong>${fmtNum(resX, 2)}</strong>`;
+          $('#proj-eq-y').innerHTML = `y = Y (no division by Z) = <strong>${fmtNum(resY, 2)}</strong>`;
+        }
+      }
+
+      attachOrbit(frontC, state, draw);
+      zIn.addEventListener('input', () => { state.z = Number(zIn.value); $('#proj-z-out').textContent = fmtNum(state.z); draw(); });
+      dIn.addEventListener('input', () => { state.d = Number(dIn.value); $('#proj-d-out').textContent = fmtNum(state.d); draw(); });
+      $$('[data-proj-mode]').forEach((b) => b.addEventListener('click', () => {
+        state.mode = b.dataset.projMode;
+        $$('[data-proj-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        $('#proj-mode-tag').textContent = state.mode === 'persp' ? 'Perspective' : 'Orthographic';
+        draw();
+      }));
+
+      let last = performance.now();
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (!isVisible(sec)) { last = now; return; }
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (!reducedMotion) state.ry += dt * 0.32;
+        draw();
+      }
+      new ResizeObserver(draw).observe(sideC);
+      new ResizeObserver(draw).observe(frontC);
+      draw();
+      requestAnimationFrame(loop);
+    })();
+
+    /* ---------- CHAPTER 04: DEPTH & OVERLAP ---------- */
+    (() => {
+      const sec = $('#depth');
+      const canvas = $('#depth-canvas');
+      const rast = createRasterizer(220, 150);
+      const state = { mode: 'zbuf', showMap: false, spin: !reducedMotion, rx: 0.38, ry: 0.55 };
+
+      // Two large crossing rectangular plates (2 triangles each) so Painter's sort visibly breaks!
+      const plateA = {
+        col: [74, 128, 240],
+        verts: [[-1.35, -0.75, 0], [1.35, -0.75, 0], [1.35, 0.75, 0], [-1.35, 0.75, 0]]
+      };
+      const plateB = {
+        col: [232, 92, 54],
+        verts: [[0, -0.95, -1.3], [0, -0.95, 1.3], [0, 0.95, 1.3], [0, 0.95, -1.3]]
+      };
+      // Small floating emerald diamond slightly shifted forward/right
+      const plateC = {
+        col: [42, 186, 130],
+        verts: [[-1.1, 0, -1.1], [1.1, 0, -1.1], [1.1, 0, 1.1], [-1.1, 0, 1.1]]
+      };
+      const plates = [plateA, plateB, plateC];
+
+      const modeInfo = {
+        broken: ['Wrong order · No checks', '<strong>Total chaos.</strong> Every plate is painted in a fixed list order, ignoring distance. When you spin the scene, back plates paint right over front ones.'],
+        painter: ['Painter sort · Per triangle', '<strong>Better, still trapped.</strong> Each triangle is sorted by its average distance. Separate objects work, but where plates slice straight through each other, whole triangles pop in front of each other.'],
+        zbuf: ['Depth buffer · Per pixel', '<strong>Depth buffer wins every tie.</strong> Before coloring any pixel, the renderer checks a hidden distance stored for that exact dot. Even crossing plates meet along razor clean seams.']
+      };
+
+      function updateUI() {
+        const [st, copy] = modeInfo[state.mode];
+        $('#depth-status').textContent = st;
+        $('#depth-explain').innerHTML = copy;
+        $('#depth-legend').textContent = state.showMap ? 'Depth map (white = close)' : 'Color output';
+      }
+
+      function draw() {
+        const { ctx, w, h } = fitCanvas(canvas);
+        const rw = Math.min(720, Math.max(460, Math.round(w)));
+        const rh = Math.max(24, Math.round(rw * (h / Math.max(1, w))));
+        rast.resize(rw, rh);
+        rast.clear(21, 20, 18);
+        const camZ = 4.6, f = Math.min(rw, rh) * 0.96;
+        const lightDir = V.norm([-0.4, 0.75, -0.5]);
+
+        const tris = [];
+        for (const pl of plates) {
+          const r = pl.verts.map((p) => {
+            const q = V.rotate(p, state.rx, state.ry);
+            return [q[0], q[1], q[2] + camZ];
+          });
+          const p = r.map((q) => [rw / 2 + (q[0] * f) / q[2], rh / 2 - (q[1] * f) / q[2], q[2]]);
+          const nRaw = V.norm(V.cross(V.sub(r[1], r[0]), V.sub(r[2], r[0])));
+          // Double-sided lighting so both faces of each thin plate read clearly
+          const n = nRaw[2] > 0 ? [-nRaw[0], -nRaw[1], -nRaw[2]] : nRaw;
+          const col = shadeFace(n, pl.col, lightDir, true);
+          tris.push({ p: [p[0], p[1], p[2]], z: (r[0][2] + r[1][2] + r[2][2]) / 3, col });
+          tris.push({ p: [p[0], p[2], p[3]], z: (r[0][2] + r[2][2] + r[3][2]) / 3, col });
+        }
+
+        if (state.mode === 'painter') {
+          tris.sort((a, b) => b.z - a.z);
+        }
+        const useZ = state.mode === 'zbuf';
+        for (const t of tris) {
+          const [a, b, c] = t.p;
+          rast.tri(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], t.col[0], t.col[1], t.col[2], useZ);
+        }
+
+        rast.present(ctx, w, h, state.showMap && useZ, 3.0, 6.2, true);
+        if (state.showMap && !useZ) {
+          ctx.fillStyle = 'rgba(17,22,29,0.82)';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#fcca46';
+          ctx.font = '600 13px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('Switch to Depth buffer to record a depth map.', w / 2, h / 2);
+        }
+        $('#depth-grid').textContent = `${rw} × ${rh}`;
+        $('#depth-tests').textContent = rast.tests.toLocaleString();
+      }
+
+      attachOrbit(canvas, state, draw);
+      $$('[data-depth-mode]').forEach((b) => b.addEventListener('click', () => {
+        state.mode = b.dataset.depthMode;
+        $$('[data-depth-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        updateUI(); draw();
+      }));
+      $('#depth-map-toggle').addEventListener('click', (e) => {
+        state.showMap = !state.showMap;
+        e.currentTarget.setAttribute('aria-checked', String(state.showMap));
+        updateUI(); draw();
+      });
+      $('#depth-spin-toggle').addEventListener('click', (e) => {
+        state.spin = !state.spin;
+        e.currentTarget.setAttribute('aria-checked', String(state.spin));
+      });
+      $('#depth-spin-toggle').setAttribute('aria-checked', String(state.spin));
+
+      let last = performance.now();
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (!isVisible(sec)) { last = now; return; }
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (state.spin) state.ry += dt * 0.45;
+        draw();
+      }
+      new ResizeObserver(draw).observe(canvas);
+      updateUI();
+      draw();
+      requestAnimationFrame(loop);
+    })();
+
+    /* ---------- CHAPTER 05: LIGHT & SHADING ---------- */
+    (() => {
+      const canvas = $('#light-canvas');
+      const azIn = $('#light-az'), elIn = $('#light-el');
+      const rast = createRasterizer(200, 145);
+      const state = { shape: 'sphere', mode: 'flat', az: 38, el: 32, normals: true, rx: 0.25, ry: 0.45, model: makeModel('sphere') };
+
+      function getLightDir() {
+        const a = (state.az * Math.PI) / 180;
+        const e = (state.el * Math.PI) / 180;
+        return V.norm([Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)]);
+      }
+
+      function updateUI() {
+        $('#light-az-out').textContent = `${fmtNum(state.az, 0)}°`;
+        $('#light-el-out').textContent = `${fmtNum(state.el, 0)}°`;
+        $('#light-angle-read').textContent = `Lamp azimuth: ${fmtNum(state.az, 0)}°`;
+        $('#light-status').textContent = state.mode === 'unlit'
+          ? 'Unlit · Flat silhouette'
+          : state.mode === 'flat'
+            ? 'Faceted · Per triangle'
+            : state.shape === 'sphere'
+              ? 'Smooth · Per pixel normals'
+              : 'Faceted · Flat sides';
+
+        const L = getLightDir();
+        const frontN = [0, 0, -1];
+        const cosA = clamp(V.dot(frontN, L), -1, 1);
+        const deg = Math.round((Math.acos(cosA) * 180) / Math.PI);
+        const direct = Math.max(0, cosA);
+        $('#light-dot-out').textContent = `${Math.round(direct * 100)}%`;
+        $('#light-meter').style.transform = `scaleX(${direct.toFixed(3)})`;
+        $('#light-note').textContent = direct > 0.65
+          ? `Facing angle: ${deg}°. Strong direct light hits the front face.`
+          : direct > 0.1
+            ? `Facing angle: ${deg}°. Glancing light produces a medium tone.`
+            : `Facing angle: ${deg}°. Facing away from the lamp, so it sits in shadow.`;
+      }
+
+      function draw() {
+        const { ctx, w, h } = fitCanvas(canvas);
+        const L = getLightDir();
+        const camZ = 4.4;
+        const rot = state.model.verts.map((p) => V.rotate(p, state.rx, state.ry));
+
+        if (state.mode === 'smooth' && state.shape === 'sphere') {
+          const rw = Math.min(560, Math.max(380, Math.round(w)));
+          const rh = Math.max(24, Math.round(rw * (h / Math.max(1, w))));
+          rast.resize(rw, rh);
+          rast.clear(21, 20, 18);
+          const f = Math.min(rw, rh) * 0.98;
+          const vNorms = rot.map((p) => V.norm(p));
+          const pr = rot.map((p) => {
+            const z = p[2] + camZ;
+            return [rw / 2 + (p[0] * f) / z, rh / 2 - (p[1] * f) / z, z];
+          });
+          for (const face of state.model.faces) {
+            const a = rot[face[0]], b = rot[face[1]], c = rot[face[2]];
+            const fn = V.norm(V.cross(V.sub(b, a), V.sub(c, a)));
+            if (V.dot(fn, V.sub(a, [0, 0, -camZ])) >= 0) continue;
+            rast.triSmooth(
+              pr[face[0]], vNorms[face[0]],
+              pr[face[1]], vNorms[face[1]],
+              pr[face[2]], vNorms[face[2]],
+              [248, 132, 54], L
+            );
+          }
+          rast.present(ctx, w, h, false, 2.6, 6.2, true);
+        } else {
+          drawStageGrid(ctx, w, h, 26);
+          const f = Math.min(w, h) * 0.98;
+          const pr = rot.map((p) => {
+            const z = p[2] + camZ;
+            return [w / 2 + (p[0] * f) / z, h / 2 - (p[1] * f) / z, z];
+          });
+          const list = [];
+          for (const face of state.model.faces) {
+            const a = rot[face[0]], b = rot[face[1]], c = rot[face[2]];
+            const n = V.norm(V.cross(V.sub(b, a), V.sub(c, a)));
+            if (V.dot(n, V.sub(a, [0, 0, -camZ])) >= 0) continue;
+            list.push({ face, n, z: (a[2] + b[2] + c[2]) / 3 });
+          }
+          list.sort((u, v) => v.z - u.z);
+
+          for (const item of list) {
+            const [i0, i1, i2, base] = item.face;
+            const col = state.mode === 'unlit'
+              ? [248, 132, 54]
+              : shadeFace(item.n, base, L, true);
+            ctx.beginPath();
+            ctx.moveTo(pr[i0][0], pr[i0][1]);
+            ctx.lineTo(pr[i1][0], pr[i1][1]);
+            ctx.lineTo(pr[i2][0], pr[i2][1]);
+            ctx.closePath();
+            ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+            ctx.fill();
+            ctx.strokeStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+
+        // Draw optional surface normal arrows
+        if (state.normals) {
+          const f = Math.min(w, h) * 0.98;
+          const step = state.shape === 'sphere' ? Math.max(1, Math.floor(state.model.faces.length / 40)) : 1;
+          for (let i = 0; i < state.model.faces.length; i += step) {
+            const face = state.model.faces[i];
+            const a = rot[face[0]], b = rot[face[1]], c = rot[face[2]];
+            const n = V.norm(V.cross(V.sub(b, a), V.sub(c, a)));
+            const mid = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
+            if (V.dot(n, V.sub(mid, [0, 0, -camZ])) >= 0) continue;
+            const tip = [mid[0] + n[0] * 0.36, mid[1] + n[1] * 0.36, mid[2] + n[2] * 0.36];
+            const mz = mid[2] + camZ, tz = tip[2] + camZ;
+            const sx = w / 2 + (mid[0] * f) / mz, sy = h / 2 - (mid[1] * f) / mz;
+            const ex = w / 2 + (tip[0] * f) / tz, ey = h / 2 - (tip[1] * f) / tz;
+            const bright = V.dot(n, L) > 0.25;
+            ctx.strokeStyle = bright ? '#fcca46' : '#64748b';
+            ctx.lineWidth = bright ? 1.8 : 1.1;
+            ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+            ctx.fillStyle = bright ? '#fcca46' : '#64748b';
+            ctx.fillRect(ex - 2, ey - 2, 4, 4);
+          }
+        }
+
+        // Draw lamp indicator in upper orbital corner
+        const lx = w / 2 + L[0] * Math.min(w, h) * 0.42;
+        const ly = h / 2 - L[1] * Math.min(w, h) * 0.38;
+        ctx.fillStyle = L[2] < 0 ? '#fcca46' : '#6c5620';
+        ctx.beginPath(); ctx.arc(lx, ly, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#11161d'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#fcca46';
+        ctx.font = '600 11px "IBM Plex Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(L[2] < 0 ? 'Lamp' : 'Lamp (behind)', lx, ly - 14);
+      }
+
+      attachOrbit(canvas, state, draw);
+      azIn.addEventListener('input', () => { state.az = Number(azIn.value); updateUI(); draw(); });
+      elIn.addEventListener('input', () => { state.el = Number(elIn.value); updateUI(); draw(); });
+      $$('[data-light-shape]').forEach((b) => b.addEventListener('click', () => {
+        state.shape = b.dataset.lightShape;
+        state.model = makeModel(state.shape);
+        $$('[data-light-shape]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        updateUI(); draw();
+      }));
+      $$('[data-light-mode]').forEach((b) => b.addEventListener('click', () => {
+        state.mode = b.dataset.lightMode;
+        $$('[data-light-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        updateUI(); draw();
+      }));
+      $('#light-norm-toggle').addEventListener('click', (e) => {
+        state.normals = !state.normals;
+        e.currentTarget.setAttribute('aria-checked', String(state.normals));
+        draw();
+      });
+
+      new ResizeObserver(draw).observe(canvas);
+      updateUI();
+      draw();
+    })();
+
+    /* ---------- CHAPTER 06: FULL PIPELINE SANDBOX ---------- */
+    (() => {
+      const sec = $('#pipeline');
+      const canvas = $('#pipe-canvas');
+      const resIn = $('#pipe-res');
+      const keys = ['verts', 'wire', 'persp', 'fill', 'light'];
+      const state = {
+        shape: 'crane', model: makeModel('crane'),
+        verts: true, wire: true, persp: true, fill: true, light: true,
+        res: 320, rx: 0.28, ry: -0.52, playTimer: 0
+      };
+      const rast = createRasterizer(320, 224);
+      const lightDir = V.norm([-0.52, 0.72, -0.45]);
+
+      function syncSwitches() {
+        let on = 0;
+        for (const k of keys) {
+          if (state[k]) on++;
+          const sw = $(`[data-pipe="${k}"]`);
+          if (sw) sw.setAttribute('aria-checked', String(state[k]));
+        }
+        $('#pipe-stage-label').textContent = `${on} of 5 stages active`;
+        const rh = Math.round(state.res * 0.7);
+        $('#pipe-res-out').textContent = `${state.res} px wide`;
+        $('#pipe-res-note').textContent = `Grid: ${state.res} × ${rh} px`;
+      }
+
+      function draw() {
+        const { ctx, w, h } = fitCanvas(canvas);
+        const rw = state.res;
+        const rh = Math.max(24, Math.round(rw * (h / Math.max(1, w))));
+        const camZ = 4.9;
+        const rot = state.model.verts.map((p) => V.rotate(p, state.rx, state.ry));
+
+        if (state.fill) {
+          rast.resize(rw, rh);
+          rast.clear(21, 20, 18);
+          const f = Math.min(rw, rh) * 0.92;
+          const pr = rot.map((p) => {
+            const z = p[2] + camZ;
+            const sc = state.persp ? f / z : f / 4.8;
+            return [rw / 2 + p[0] * sc, rh / 2 - p[1] * sc, z];
+          });
+          for (const face of state.model.faces) {
+            const a = rot[face[0]], b = rot[face[1]], c = rot[face[2]];
+            let n = V.norm(V.cross(V.sub(b, a), V.sub(c, a)));
+            if (V.dot(n, V.sub(a, [0, 0, -camZ])) >= 0) {
+              if (!state.model.doubleSided) continue;
+              n = [-n[0], -n[1], -n[2]];
+            }
+            const col = shadeFace(n, face[3], lightDir, state.light);
+            const p0 = pr[face[0]], p1 = pr[face[1]], p2 = pr[face[2]];
+            rast.tri(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2], col[0], col[1], col[2], true);
+          }
+          rast.present(ctx, w, h, false, 2.6, 6.2, state.res >= 280);
+        } else {
+          drawStageGrid(ctx, w, h, 28);
+        }
+
+        // Overlay crisp wireframe / vertices in display coordinates
+        const f = Math.min(w, h) * 0.92;
+        const pr = rot.map((p) => {
+          const z = p[2] + camZ;
+          const sc = state.persp ? f / z : f / 4.8;
+          return [w / 2 + p[0] * sc, h / 2 - p[1] * sc];
+        });
+
+        if (state.wire) {
+          ctx.strokeStyle = state.fill ? 'rgba(21, 20, 18, 0.5)' : '#ff8c42';
+          ctx.lineWidth = state.fill ? 1.1 : 1.7;
+          for (const [i0, i1, i2] of state.model.faces) {
+            ctx.beginPath();
+            ctx.moveTo(pr[i0][0], pr[i0][1]);
+            ctx.lineTo(pr[i1][0], pr[i1][1]);
+            ctx.lineTo(pr[i2][0], pr[i2][1]);
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+        if (state.verts) {
+          for (const p of pr) {
+            ctx.fillStyle = '#fcca46';
+            ctx.fillRect(p[0] - 3, p[1] - 3, 6, 6);
+          }
+        }
+      }
+
+      function stopPlay() {
+        if (state.playTimer) { clearInterval(state.playTimer); state.playTimer = 0; }
+        $('#pipe-play').textContent = 'Play build';
+      }
+
+      attachOrbit(canvas, state, draw);
+      $$('[data-pipe]').forEach((sw) => sw.addEventListener('click', () => {
+        stopPlay();
+        const k = sw.dataset.pipe;
+        state[k] = !state[k];
+        if (k === 'light' && state.light) state.fill = true;
+        if (k === 'fill' && !state.fill) state.light = false;
+        syncSwitches(); draw();
+      }));
+      $$('[data-pipe-shape]').forEach((b) => b.addEventListener('click', () => {
+        state.shape = b.dataset.pipeShape;
+        state.model = makeModel(state.shape);
+        $$('[data-pipe-shape]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        draw();
+      }));
+      resIn.addEventListener('input', () => { state.res = Number(resIn.value); syncSwitches(); draw(); });
+
+      $('#pipe-clear').addEventListener('click', () => {
+        stopPlay();
+        keys.forEach((k) => { state[k] = false; });
+        syncSwitches(); draw();
+      });
+
+      function stepForward() {
+        const nextIdx = keys.findIndex((k) => !state[k]);
+        if (nextIdx === -1) {
+          keys.forEach((k) => { state[k] = false; });
+          state.verts = true;
+        } else {
+          state[keys[nextIdx]] = true;
+        }
+        syncSwitches(); draw();
+        return keys.every((k) => state[k]);
+      }
+      $('#pipe-step').addEventListener('click', () => { stopPlay(); stepForward(); });
+      $('#pipe-play').addEventListener('click', () => {
+        if (state.playTimer) { stopPlay(); return; }
+        keys.forEach((k) => { state[k] = false; });
+        syncSwitches(); draw();
+        $('#pipe-play').textContent = 'Stop';
+        stepForward();
+        state.playTimer = setInterval(() => {
+          if (stepForward()) stopPlay();
+        }, 1050);
+      });
+
+      let last = performance.now();
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (!isVisible(sec)) { last = now; return; }
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (!reducedMotion) state.ry += dt * 0.35;
+        draw();
+      }
+      new ResizeObserver(draw).observe(canvas);
+      syncSwitches(); draw();
+      requestAnimationFrame(loop);
+    })();
+
+    /* ---------- CHAPTER 07: FINAL CASE QUIZ ---------- */
+    (() => {
+      const sec = $('#quiz');
+      const canvas = $('#case-canvas');
+      const questions = [
+        {
+          title: 'What lives inside a glowing white pixel?',
+          prompt: 'Zoom all the way into a bright white patch on any phone screen. What combination of subpixels produces pure white?',
+          opts: ['A single white light bulb inside the glass.', 'Red, green, and blue lamps all shining bright together.', 'No lamps at all. White is just empty glass.'],
+          correct: 1,
+          good: 'Every color on screen is mixed from red, green, and blue subpixels. Turn all three up to 255 and your eyes see white.',
+          bad: 'Screens do not carry a white bulb per pixel. White appears when red, green, and blue subpixels shine brightly together.',
+          caption: 'Clue 01: Three colored lamps mix every single shade on screen.'
+        },
+        {
+          title: 'Why build 3D worlds out of triangles?',
+          prompt: 'Instead of circles or five sided pentagons, almost every 3D game mesh is stitched together from triangles. Why?',
+          opts: ['Three points always sit strictly flat, so the face never twists.', 'Computers are unable to draw four edges in a row.', 'Triangles use fewer pixels than squares of the same area.'],
+          correct: 0,
+          good: 'Just like a three legged stool, any three points in 3D space define one perfectly flat plane.',
+          bad: 'A four corner shape can bend out of plane like a twisted card. Three points always stay strictly flat.',
+          caption: 'Clue 02: Every 3D surface is a mesh of flat triangles.'
+        },
+        {
+          title: 'What creates the illusion of distance?',
+          prompt: 'When converting a 3D corner (X, Y, Z) to a 2D pixel (x, y), which step makes faraway buildings look smaller?',
+          opts: ['Adding Z to X and Y.', 'Dividing X and Y by Z.', 'Ignoring Z completely.'],
+          correct: 1,
+          good: 'Perspective projection divides X and Y by distance Z. Larger Z pulls the projected point closer to the center of the screen.',
+          bad: 'Dividing by Z shrinks distant coordinates. Ignoring Z gives orthographic projection where size never changes.',
+          caption: 'Clue 03: Perspective rays shrink distant shapes via division by Z.'
+        },
+        {
+          title: 'How does the GPU handle crossing objects?',
+          prompt: 'Two large flat plates slice straight through each other. What guarantees the closer pixels always stay on top?',
+          opts: ['Drawing every pixel randomly each frame.', 'Sorting each entire plate by its center only.', 'Recording the closest distance at every pixel in a depth buffer.'],
+          correct: 2,
+          good: 'A depth buffer (Z buffer) compares Z individually for every pixel, so even intersecting shapes draw cleanly.',
+          bad: 'Whole triangle sorting breaks when two shapes pierce each other. Checking distance per pixel solves every tie.',
+          caption: 'Clue 04: The hidden depth buffer stores one distance per pixel.'
+        },
+        {
+          title: 'What turns a flat polygon into a solid object?',
+          prompt: 'Pick the statement that accurately sums up how your 2D screen visualizes a 3D world.',
+          opts: ['Tiny glass lenses physically bend light out into the room.', 'Math projects triangles by Z, sorts overlaps with a depth buffer, and shades faces using light angles.', 'Screens store miniature photographs from every possible angle ahead of time.'],
+          correct: 1,
+          good: 'Case closed! Coordinates, projection, depth buffering, lighting, and RGB pixels work together to create the entire illusion.',
+          bad: 'Nothing pops out of the glass and no photos are stored ahead of time. The frame is computed live from math and light.',
+          caption: 'Clue 05: All five stages running together create convincing 3D.'
+        }
+      ];
+
+      const letters = ['A', 'B', 'C'];
+      let idx = 0;
+      const answers = Array(questions.length).fill(null);
+
+      function scoreCount() {
+        return answers.reduce((sum, a, i) => sum + (a === questions[i].correct ? 1 : 0), 0);
+      }
+
+      function renderQuestion() {
+        const q = questions[idx];
+        const done = answers[idx] !== null;
+        $('#case-tag').textContent = `Clue 0${idx + 1} · Score ${scoreCount()} / 5`;
+        $('#case-q-title').textContent = q.title;
+        $('#case-q-prompt').textContent = q.prompt;
+        $('#case-visual-tag').textContent = `0${idx + 1} / 05`;
+        $('#case-caption').textContent = q.caption;
+
+        const host = $('#case-options');
+        host.innerHTML = '';
+        q.opts.forEach((txt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'case-opt';
+          btn.innerHTML = `<b>${letters[i]}</b><span></span>`;
+          btn.querySelector('span').textContent = txt;
+          if (done) {
+            btn.disabled = true;
+            if (i === q.correct) btn.classList.add('is-right');
+            else if (i === answers[idx]) btn.classList.add('is-wrong');
+          } else {
+            btn.addEventListener('click', () => {
+              answers[idx] = i;
+              $(`.evidence-item[data-ev="${idx}"]`).classList.add('is-unlocked');
+              renderQuestion();
+            });
+          }
+          host.appendChild(btn);
+        });
+
+        const fb = $('#case-feedback');
+        if (done) {
+          const ok = answers[idx] === q.correct;
+          fb.className = 'case-feedback is-visible ' + (ok ? 'is-right' : 'is-wrong');
+          fb.querySelector('strong').textContent = ok ? 'Clue confirmed' : 'Check the explanation';
+          fb.querySelector('span').textContent = ok ? q.good : q.bad;
+          $('#case-next').hidden = false;
+          $('#case-next').textContent = idx === 4 ? 'See final report' : 'Next clue';
+          $('#case-hint').textContent = 'Clue saved below.';
+        } else {
+          fb.className = 'case-feedback';
+          $('#case-next').hidden = true;
+          $('#case-hint').textContent = 'Pick the answer backed by what you tested.';
+        }
+
+        $$('.case-step').forEach((s, i) => {
+          s.removeAttribute('aria-current');
+          s.classList.toggle('is-done', answers[i] !== null);
+          if (i === idx) s.setAttribute('aria-current', 'step');
+        });
+      }
+
+      $('#case-next').addEventListener('click', () => {
+        if (idx < questions.length - 1) {
+          idx++;
+          renderQuestion();
+        } else {
+          const sc = scoreCount();
+          $('#case-workspace').hidden = true;
+          $('#case-finale').classList.add('is-visible');
+          $('#finale-score').textContent = `${sc} / 5`;
+          $('#finale-note').textContent = sc === 5
+            ? 'Perfect score. You could explain the entire 3D graphics pipeline on a whiteboard.'
+            : sc >= 3
+              ? 'Solid work. Review the unlocked clue cards below or revisit any chapter lab.'
+              : 'Good start. Play through the labs again and retry the five clues.';
+        }
+      });
+
+      $('#case-restart').addEventListener('click', () => {
+        idx = 0;
+        answers.fill(null);
+        $$('.evidence-item').forEach((e) => e.classList.remove('is-unlocked'));
+        $('#case-finale').classList.remove('is-visible');
+        $('#case-workspace').hidden = false;
+        renderQuestion();
+      });
+
+      $$('.case-step').forEach((s) => s.addEventListener('click', () => {
+        const target = Number(s.dataset.step);
+        if ($('#case-finale').classList.contains('is-visible')) return;
+        idx = target;
+        renderQuestion();
+      }));
+
+      // Animated mini diagram on the right matching the active clue
+      const gem = makeModel('gem');
+      const lightDir = V.norm([-0.5, 0.7, -0.5]);
+      function drawClue(now) {
+        if ($('#case-workspace').hidden) return;
+        const { ctx, w, h } = fitCanvas(canvas);
+        drawStageGrid(ctx, w, h, 24);
+        const t = reducedMotion ? 0.8 : now / 1000;
+        const cx = w / 2, cy = h / 2;
+
+        if (idx === 0) {
+          // 3 glowing RGB bars forming white
+          const bw = Math.min(48, w * 0.12), bh = Math.min(140, h * 0.48), gap = 10;
+          const sx = cx - (bw * 3 + gap * 2) / 2;
+          const pulse = 0.82 + 0.18 * Math.sin(t * 2.5);
+          ctx.fillStyle = `rgb(${Math.round(255 * pulse)}, 42, 42)`;
+          ctx.fillRect(sx, cy - bh / 2, bw, bh);
+          ctx.fillStyle = `rgb(42, ${Math.round(235 * pulse)}, 95)`;
+          ctx.fillRect(sx + bw + gap, cy - bh / 2, bw, bh);
+          ctx.fillStyle = `rgb(56, 120, ${Math.round(255 * pulse)})`;
+          ctx.fillRect(sx + (bw + gap) * 2, cy - bh / 2, bw, bh);
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+          ctx.strokeRect(sx - 10, cy - bh / 2 - 10, bw * 3 + gap * 2 + 20, bh + 20);
+        } else if (idx === 1) {
+          // Spinning wireframe triangle mesh
+          const rot = gem.verts.map((p) => V.rotate(p, 0.35, t * 0.7));
+          const s = Math.min(w, h) * 0.28;
+          const pr = rot.map((p) => [cx + p[0] * s, cy - p[1] * s]);
+          ctx.strokeStyle = '#ff8c42'; ctx.lineWidth = 2;
+          for (const [a, b, c] of gem.faces) {
+            ctx.beginPath(); ctx.moveTo(pr[a][0], pr[a][1]); ctx.lineTo(pr[b][0], pr[b][1]); ctx.lineTo(pr[c][0], pr[c][1]); ctx.closePath(); ctx.stroke();
+          }
+          ctx.fillStyle = '#fcca46';
+          for (const p of pr) ctx.fillRect(p[0] - 4, p[1] - 4, 8, 8);
+        } else if (idx === 2) {
+          // Converging perspective rays
+          const eyeX = w * 0.16, glassX = w * 0.42, objX = w * 0.78;
+          const half = Math.min(75, h * 0.25) + Math.sin(t * 1.8) * 14;
+          ctx.strokeStyle = '#ff8c42'; ctx.lineWidth = 1.6;
+          for (const dy of [-half, 0, half]) {
+            ctx.beginPath(); ctx.moveTo(objX, cy + dy); ctx.lineTo(eyeX, cy); ctx.stroke();
+          }
+          ctx.strokeStyle = '#fcca46'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(glassX, cy - h * 0.32); ctx.lineTo(glassX, cy + h * 0.32); ctx.stroke();
+          ctx.fillStyle = '#eef2f6';
+          ctx.fillRect(objX - 6, cy - half, 12, half * 2);
+          ctx.fillStyle = '#f06a52';
+          ctx.beginPath(); ctx.arc(eyeX, cy, 7, 0, Math.PI * 2); ctx.fill();
+        } else if (idx === 3) {
+          // Depth buffer stepping blocks
+          const shades = ['#2c3746', '#5c6e84', '#9fb0c4', '#eef2f6'];
+          const sz = Math.min(82, w * 0.22);
+          shades.forEach((col, i) => {
+            const ox = cx - sz * 0.9 + i * sz * 0.32;
+            const oy = cy - sz * 0.7 + i * sz * 0.22;
+            ctx.fillStyle = col;
+            ctx.fillRect(ox, oy, sz, sz * 0.75);
+            ctx.strokeStyle = '#11161d'; ctx.lineWidth = 2;
+            ctx.strokeRect(ox, oy, sz, sz * 0.75);
+          });
+        } else {
+          // Fully shaded spinning gem
+          const rot = gem.verts.map((p) => V.rotate(p, 0.35, t * 0.7));
+          const f = Math.min(w, h) * 0.98;
+          const pr = rot.map((p) => {
+            const z = p[2] + 4.4;
+            return [cx + (p[0] * f) / z, cy - (p[1] * f) / z];
+          });
+          const list = gem.faces.map((face) => {
+            const a = rot[face[0]], b = rot[face[1]], c = rot[face[2]];
+            return { face, n: V.norm(V.cross(V.sub(b, a), V.sub(c, a))), z: (a[2] + b[2] + c[2]) / 3 };
+          }).sort((u, v) => v.z - u.z);
+          for (const item of list) {
+            const [a, b, c, base] = item.face;
+            if (V.dot(item.n, V.sub(rot[a], [0, 0, -4.4])) >= 0) continue;
+            const col = shadeFace(item.n, base, lightDir, true);
+            ctx.beginPath(); ctx.moveTo(pr[a][0], pr[a][1]); ctx.lineTo(pr[b][0], pr[b][1]); ctx.lineTo(pr[c][0], pr[c][1]); ctx.closePath();
+            ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; ctx.fill();
+            ctx.strokeStyle = '#11161d'; ctx.lineWidth = 1; ctx.stroke();
+          }
+        }
+      }
+
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (!isVisible(sec)) return;
+        drawClue(now);
+      }
+      renderQuestion();
+      requestAnimationFrame(loop);
+    })();
+  })();
+  </script>
+</body>
+</html>
